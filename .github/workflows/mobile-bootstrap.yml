@@ -18,9 +18,11 @@ jobs:
           node-version: '22'
       - name: Create Expo app
         run: |
+          set -x
           npx --yes create-expo-app@latest koi-tmp --template blank-typescript --no-install
           cd koi-tmp
-          npm install
+          cat package.json
+          npm install || (sleep 30 && rm -rf node_modules package-lock.json && npm install --prefer-online) || (npm install --legacy-peer-deps --prefer-online)
           npx expo install expo-router react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar \
             @react-native-async-storage/async-storage expo-font expo-splash-screen react-native-svg expo-haptics \
             @expo-google-fonts/unbounded @expo-google-fonts/onest expo-linear-gradient expo-blur \
