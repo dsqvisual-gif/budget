@@ -2,8 +2,15 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171513">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131313">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KOIIIELEK">
 <title>KOIIIELEK — учёт финансов</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -383,6 +390,14 @@ button.st{cursor:pointer;min-height:30px}
 .grid2:has(.plan){align-items:start}
 .srow:last-child{border-bottom:0}.srow .sn{color:var(--mute);font-size:12px;text-align:center}.srow.paid .sd,.srow.paid .sa{color:var(--mute)}.srow.late .sd{color:var(--bad);font-weight:600}
 
+.side{padding-top:calc(22px + env(safe-area-inset-top))}
+main{padding-top:calc(28px + env(safe-area-inset-top))}
+.lhero{padding-top:calc(20px + env(safe-area-inset-top))}
+.dtop{padding-top:calc(12px + env(safe-area-inset-top))}
+.sheet{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:860px){main{padding-top:calc(20px + env(safe-area-inset-top))}main:has(.ovw){padding-top:calc(12px + env(safe-area-inset-top))}.sheet{max-height:calc(94vh - env(safe-area-inset-top))}}
+@media(display-mode:standalone){body{-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}input,textarea{-webkit-user-select:text;user-select:text}.instb{display:none!important}}
+.isteps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:16px}
 .tabbar,.hide-d{display:none}
 @media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero .main,.hero .fig:last-child{grid-column:1/-1}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
@@ -802,6 +817,7 @@ function vPrefs(){const s=S.settings;const curs=[...new Set([s.base,...s.curs,..
  <div class="panel"><h2>Данные</h2><div class="stack"><button class="btn wide" data-act="exportCsv">${ic('down')}Экспорт операций в CSV</button><button class="btn wide" data-act="exportJson">${ic('down')}Резервная копия (JSON)</button><label class="btn wide">${ic('up')}Восстановить из копии<input type="file" accept=".json,application/json" data-ch="importJson" hidden></label>
  <button class="btn wide" data-act="loadDemo">Заполнить примером данных</button><button class="btn wide danger" data-act="wipe">${ic('trash')}Удалить все данные</button></div>
  <p class="tiny muted">${S.txs.length} операций · ${S.wallets.length} счетов · ${S.categories.length} категорий</p></div>
+ ${isStandalone()?'':`<div class="panel"><h2>Приложение</h2><p class="small muted" style="margin:-4px 0 12px">Установите KOIIIELEK на телефон или компьютер — с иконкой, на весь экран и без интернета.</p>${installBtn('btn wide pri')}</div>`}
  <div class="panel"><h2>Конфиденциальность</h2><div class="stack"><a class="btn wide" href="#privacy">Политика конфиденциальности</a><a class="btn wide" href="#terms">Условия использования</a><button class="btn wide danger" data-act="deleteAccount">${ic('trash')}${MODE==='cloud'?'Удалить аккаунт и все данные':'Удалить все данные с устройства'}</button></div></div></div>`}
 
 /* вход и стартовая страница */
@@ -812,7 +828,7 @@ function authBtns(dark){const last=LS.get('budget.lastAuth');return`<button clas
 function vLogin(){const hasLocal=!!LS.get('budget.state');const last=LS.get('budget.lastAuth');
  const feats=[['card','Счета в любой валюте','Карты, наличные, вклады. Общий баланс пересчитывается в основную валюту по актуальному курсу.'],['swap','Переводы в одно касание','Перетащите счёт на другой — и перевод готов. Курс и комиссия учитываются автоматически.'],['tag','Лимиты по категориям','Месячный лимит на каждую категорию и подкатегории. Перерасход видно сразу.'],['target','Цели и накопления','Отпуск, подушка, покупка. KOIIIELEK посчитает, сколько откладывать в месяц.'],['hand','Долги без путаницы','Кто вам должен и кому должны вы: возвраты частями, сроки и напоминание о просрочке.'],['pie','Понятные отчёты','Структура расходов, динамика за год, крупнейшие траты и экспорт в CSV.']];
  return`<div class="land">
- <section class="lhero"><nav class="lnav"><span class="logo">KOIIIELEK</span><div class="links"><button data-act="scrollTo" data-v="how">Как это работает</button><button data-act="scrollTo" data-v="feat">Возможности</button><button data-act="scrollTo" data-v="go">Начать</button></div><button class="bl lime sm" data-act="authOpen">Войти</button></nav>
+ <section class="lhero"><nav class="lnav"><span class="logo">KOIIIELEK</span><div class="links"><button data-act="scrollTo" data-v="how">Как это работает</button><button data-act="scrollTo" data-v="feat">Возможности</button><button data-act="scrollTo" data-v="go">Начать</button></div><div class="topr">${installBtn('bl ghost sm')}<button class="bl lime sm" data-act="authOpen">Войти</button></div></nav>
  <div class="stage"><h1 class="mega"><span><span class="hash">#</span>Деньги</span><span class="r2">под</span><span class="r3">контролем</span></h1>
  <div class="glass g1"><div class="gi">${ic('card',28)}</div><b>970 430 ₸</b><span>Основная карта</span></div>
  <div class="glass g2"><div class="gi">${ic('swap',28)}</div><b>+100 000 ₸</b><span>Перевод на депозит</span></div>${SQ1}${SQ2}
@@ -823,7 +839,7 @@ function vLogin(){const hasLocal=!!LS.get('budget.state');const last=LS.get('bud
  <button class="mb light" data-act="google">${GOOGLE}Продолжить с Google${last==='google'?'<span class="badge">Последний вход</span>':''}</button>
  <button class="mb dark" data-act="emailOpen">${ic('mail')}Продолжить с почтой${last==='email'?'<span class="badge">Последний вход</span>':''}</button>
  ${hasLocal?'<button class="mb dark" data-act="startLocal">Продолжить без аккаунта</button>':''}<button class="mb link" data-act="startTry">${hasLocal?'Открыть пример данных':'Попробовать без регистрации'}</button>
- <div class="mfoot">Продолжая, вы принимаете <a href="#terms">Условия использования</a> и <a href="#privacy">Политику конфиденциальности</a></div></div></section>
+ ${installBtn('mb link" style="color:#F7F7F7;min-height:40px;font-size:15px')}<div class="mfoot">Продолжая, вы принимаете <a href="#terms">Условия использования</a> и <a href="#privacy">Политику конфиденциальности</a></div></div></section>
  <section class="steps" id="how"><div class="sgrid">
  <div class="scard"><h3>Добавьте<br>счета</h3><p>Карты, наличные и вклады в любой валюте — всё в одном месте</p><span class="pill b">2 535 030 ₸ <i>итог</i></span></div>${ARR}
  <div class="scard"><h3>Перетащите —<br>и готово</h3><p>Счёт на категорию — это расход, счёт на счёт — перевод</p><span class="pill k">Кафе · −4 500 ₸</span></div>${ARR}
@@ -1172,6 +1188,7 @@ const ACT={
  rpNext:()=>{const p=UI.rp;if(p.kind==='year')p.y++;else{const d=new Date(p.y,p.m+1,1);p.y=d.getFullYear();p.m=d.getMonth()}render()},
  rtab:el=>{UI.rtab=el.dataset.v;render()},rpOpen:el=>{UI.open[el.dataset.id]=!UI.open[el.dataset.id];render()},dsel:el=>{UI.dsel=+el.dataset.v;render()},
  theme:el=>{S.settings.theme=el.dataset.v;commit()},
+ install:()=>{closeM();openInstall()},
  docBack:()=>{location.hash=S?'prefs':'start'},
  deleteAccount:async()=>{const cloud=MODE==='cloud';if(!await confirmDel(cloud?'Удалить аккаунт навсегда?':'Удалить данные с устройства?',cloud?'Аккаунт, все счета, операции, цели и долги будут удалены с сервера без возможности восстановления. Перед удалением можно сохранить резервную копию в разделе «Данные».':'Все счета, операции, цели и долги будут удалены из этого браузера без возможности восстановления.',cloud?'Удалить аккаунт':'Удалить данные'))return;
   if(cloud){try{const u=FB.auth.currentUser;if(FB.unsub){FB.unsub();FB.unsub=null}await FB.ref.delete();await u.delete();LS.del('budget.lastAuth');toast('Аккаунт и данные удалены')}catch(e){if(e.code==='auth/requires-recent-login'){toast('Данные удалены. Чтобы удалить сам аккаунт, войдите заново и повторите.');FB.auth.signOut()}else toast('Не удалось удалить: '+e.message)}return}
@@ -1214,6 +1231,19 @@ function endDrag(e,cancel){if(!DR)return;const d=DR;DR=null;$('#ghost').innerHTM
  if(cancel)return;if(!d.on){openTx({wallet:d.id});return}if(!d.tgt)return;const[k,id]=d.tgt.dataset.drop.split(':');
  if(k==='c'){const c=Cat(id);if(c)openTx({type:c.kind,wallet:d.id,cat:id})}else openTx({type:'transfer',wallet:d.id,to:id})}
 document.addEventListener('pointerup',e=>endDrag(e));document.addEventListener('pointercancel',e=>endDrag(e,true));
+
+/* ---------- установка как приложение ---------- */
+let INSTALL=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
+addEventListener('appinstalled',()=>{INSTALL=null;toast('KOIIIELEK установлен на ваш экран');render()});
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function installBtn(cls){return isStandalone()?'':`<button class="${cls} instb" data-act="install">${ic('down',18)}Установить приложение</button>`}
+function openInstall(){if(INSTALL){INSTALL.prompt();INSTALL.userChoice.finally(()=>{INSTALL=null});return}
+ const ios=isIOS();modal(`${sh('Установить KOIIIELEK')}<div class="body"><p class="muted" style="margin:0">Приложение появится на экране «Домой» с иконкой, будет открываться на весь экран без адресной строки и работать без интернета.</p>
+ ${ios?`<ol class="isteps"><li>Откройте этот сайт в <b>Safari</b>.</li><li>Нажмите кнопку <b>«Поделиться»</b> — квадрат со стрелкой вверх внизу экрана.</li><li>Прокрутите и выберите <b>«На экран „Домой“»</b>.</li><li>Нажмите <b>«Добавить»</b> в правом верхнем углу.</li></ol>`
+ :`<ol class="isteps"><li>Откройте этот сайт в <b>Chrome</b>.</li><li>Нажмите <b>⋮</b> в правом верхнем углу.</li><li>Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</li><li>Подтвердите установку.</li></ol><p class="small muted" style="margin:0">На компьютере в Chrome или Edge нажмите значок установки в адресной строке справа.</p>`}</div>`)}
 
 /* ---------- запуск ---------- */
 function boot(){if(LS.get('budget.mode')==='local'){const raw=LS.get('budget.state');if(raw){try{S=migrate(JSON.parse(raw));MODE='local'}catch(e){}}}
