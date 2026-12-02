@@ -265,7 +265,7 @@ table.rates input{min-height:40px;text-align:right}
 .bl.sm{min-height:44px;padding:0 20px;font-size:15px}
 .stage{position:relative;max-width:1240px;margin:clamp(28px,4vw,48px) auto 0;min-height:clamp(330px,40vw,520px)}
 .mega{font:800 clamp(40px,8.6vw,126px)/.95 Unbounded,sans-serif;letter-spacing:-.04em;margin:0;text-transform:uppercase;position:relative;z-index:1}
-.mega span{display:block}.mega .hash{display:inline;color:#D2FF52}
+.mega span{display:block}.fit>span{display:block;white-space:nowrap}.mega .hash{display:inline;color:#D2FF52}
 .mega .r2{padding-left:16%}.mega .r3{padding-left:4%}
 .glass{position:absolute;z-index:2;background:#ffffff2b;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #ffffff66;border-radius:30px;padding:18px 20px 20px;color:#fff;box-shadow:0 30px 60px -30px #0009;width:clamp(170px,17vw,232px);text-align:center}
 .glass .gi{width:58px;height:58px;border-radius:50%;background:#D2FF52;color:#131313;display:grid;place-items:center;margin:0 auto 12px}
@@ -319,7 +319,7 @@ table.rates input{min-height:40px;text-align:right}
  .glow i:nth-child(1){width:62%;height:60%;left:6%;top:18%;background:#D2FF52;opacity:.62}
  .glow i:nth-child(2){width:78%;height:66%;right:2%;top:30%;background:#1C46F5}
  .glow i:nth-child(3){width:44%;height:42%;left:34%;top:0;background:#6f8cff;opacity:.7}
- .mbig{position:absolute;left:20px;right:20px;top:24%;font:800 clamp(38px,12vw,54px)/.95 Unbounded,sans-serif;letter-spacing:-.04em;text-transform:uppercase;z-index:1;color:#fff;mix-blend-mode:overlay;opacity:.9}
+ .mbig{position:absolute;left:20px;right:20px;top:24%;font:800 clamp(34px,10.5vw,54px)/.97 Unbounded,sans-serif;letter-spacing:-.04em;text-transform:uppercase;z-index:1;color:#fff;mix-blend-mode:overlay;opacity:.9}
  .mcont{position:relative;display:flex;flex-direction:column;gap:12px;z-index:2}
  .mlogo{text-align:center;font:800 30px/1 Unbounded,sans-serif;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:10px}
  .mlogo i{width:14px;height:14px;border-radius:50%;background:#D2FF52;display:inline-block}
@@ -829,12 +829,12 @@ function vLogin(){const hasLocal=!!LS.get('budget.state');const last=LS.get('bud
  const feats=[['card','Счета в любой валюте','Карты, наличные, вклады. Общий баланс пересчитывается в основную валюту по актуальному курсу.'],['swap','Переводы в одно касание','Перетащите счёт на другой — и перевод готов. Курс и комиссия учитываются автоматически.'],['tag','Лимиты по категориям','Месячный лимит на каждую категорию и подкатегории. Перерасход видно сразу.'],['target','Цели и накопления','Отпуск, подушка, покупка. KOIIIELEK посчитает, сколько откладывать в месяц.'],['hand','Долги без путаницы','Кто вам должен и кому должны вы: возвраты частями, сроки и напоминание о просрочке.'],['pie','Понятные отчёты','Структура расходов, динамика за год, крупнейшие траты и экспорт в CSV.']];
  return`<div class="land">
  <section class="lhero"><nav class="lnav"><span class="logo">KOIIIELEK</span><div class="links"><button data-act="scrollTo" data-v="how">Как это работает</button><button data-act="scrollTo" data-v="feat">Возможности</button><button data-act="scrollTo" data-v="go">Начать</button></div><div class="topr">${installBtn('bl ghost sm')}<button class="bl lime sm" data-act="authOpen">Войти</button></div></nav>
- <div class="stage"><h1 class="mega"><span><span class="hash">#</span>Деньги</span><span class="r2">под</span><span class="r3">контролем</span></h1>
+ <div class="stage"><h1 class="mega fit"><span><span class="hash">#</span>Деньги</span><span class="r2">под</span><span class="r3">контролем</span></h1>
  <div class="glass g1"><div class="gi">${ic('card',28)}</div><b>970 430 ₸</b><span>Основная карта</span></div>
  <div class="glass g2"><div class="gi">${ic('swap',28)}</div><b>+100 000 ₸</b><span>Перевод на депозит</span></div>${SQ1}${SQ2}
  <button class="stick" data-act="startTry" aria-label="Начать бесплатно"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="cpath" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs><text><textPath href="#cpath">НАЧАТЬ БЕСПЛАТНО • НАЧАТЬ БЕСПЛАТНО •</textPath></text></svg><svg class="core" viewBox="0 0 60 60" aria-hidden="true"><path d="M10 44c4-22 18-30 26-22s-8 20-2 22 14-12 16-26"/></svg></button></div>
  <div class="hcta"><p>Карты, наличные и вклады в любых валютах. Переводы, лимиты, цели и долги — в одном красивом приложении.</p>${authBtns(false)}</div></section>
- <section class="mob"><div class="mtop"><span>Учёт финансов</span><span>2026</span></div><div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="mbig" aria-hidden="true">#Деньги<br>под<br>контролем</div>
+ <section class="mob"><div class="mtop"><span>Учёт финансов</span><span>2026</span></div><div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="mbig fit" aria-hidden="true"><span>#Деньги</span><span>под</span><span>контролем</span></div>
  <div class="mcont">
  <button class="mb light" data-act="google">${GOOGLE}Продолжить с Google${last==='google'?'<span class="badge">Последний вход</span>':''}</button>
  <button class="mb dark" data-act="emailOpen">${ic('mail')}Продолжить с почтой${last==='email'?'<span class="badge">Последний вход</span>':''}</button>
@@ -1253,6 +1253,12 @@ function openInstall(){if(INSTALL){INSTALL.prompt();INSTALL.userChoice.finally((
  const ios=isIOS();modal(`${sh('Установить KOIIIELEK')}<div class="body"><p class="muted" style="margin:0">Приложение появится на экране «Домой» с иконкой, будет открываться на весь экран без адресной строки и работать без интернета.</p>
  ${ios?`<ol class="isteps"><li>Откройте этот сайт в <b>Safari</b>.</li><li>Нажмите кнопку <b>«Поделиться»</b> — квадрат со стрелкой вверх внизу экрана.</li><li>Прокрутите и выберите <b>«На экран „Домой“»</b>.</li><li>Нажмите <b>«Добавить»</b> в правом верхнем углу.</li></ol>`
  :`<ol class="isteps"><li>Откройте этот сайт в <b>Chrome</b>.</li><li>Нажмите <b>⋮</b> в правом верхнем углу.</li><li>Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</li><li>Подтвердите установку.</li></ol><p class="small muted" style="margin:0">На компьютере в Chrome или Edge нажмите значок установки в адресной строке справа.</p>`}</div>`)}
+
+/* ---------- заголовки по ширине экрана ---------- */
+function fitHeads(){document.querySelectorAll('.fit').forEach(el=>{if(!el.offsetParent&&getComputedStyle(el).position!=='fixed'&&!el.getClientRects().length)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);const W=el.clientWidth;let guard=80;while(guard--&&fs>18&&[...el.children].some(c=>c.scrollWidth>W||c.getBoundingClientRect().right>el.getBoundingClientRect().right+1)){fs-=1;el.style.fontSize=fs+'px'}})}
+addEventListener('resize',()=>requestAnimationFrame(fitHeads));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHeads);
+new MutationObserver(()=>{if(document.querySelector('.fit:not([data-fitted])')){document.querySelectorAll('.fit').forEach(e=>e.dataset.fitted='1');requestAnimationFrame(fitHeads)}}).observe(document.getElementById('app'),{childList:true});
 
 /* ---------- запуск ---------- */
 function boot(){if(LS.get('budget.mode')==='local'){const raw=LS.get('budget.state');if(raw){try{S=migrate(JSON.parse(raw));MODE='local'}catch(e){}}}

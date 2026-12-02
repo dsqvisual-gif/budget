@@ -32,6 +32,8 @@ export default function Login() {
   const { S, startLocal, hasLocal, needsChoice } = useStore(); const { width, height } = useWindowDimensions(); const ins = useSafeAreaInsets();
   if (needsChoice) return <Redirect href="/choose" />;
   if (S) return <Redirect href="/" />;
+  // самая длинная строка — «КОНТРОЛЕМ» (9 букв); Unbounded широкий, поэтому размер считаем от ширины экрана
+  const HS = Math.min(50, Math.floor((width - 40) / 9.4));
   const btn = (bg: string, fg: string, border?: string) => ({ minHeight: 58, borderRadius: 18, backgroundColor: bg, borderWidth: border ? 1 : 0, borderColor: border, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 10 });
   const txt = (c: string) => ({ fontFamily: F.s, fontSize: 16, color: c });
   return <View style={{ flex: 1, backgroundColor: BRAND.black }}>
@@ -40,7 +42,7 @@ export default function Login() {
       <Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffb0' }}>Учёт финансов</Text><Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffb0' }}>{new Date().getFullYear()}</Text>
     </View>
     <View style={{ position: 'absolute', top: height * .27, left: 20, right: 20 }}>
-      <Text style={{ fontFamily: F.hx, fontSize: Math.min(50, width * .102), lineHeight: Math.min(50, width * .102) * 1.02, letterSpacing: -2, color: '#ffffffd9', textTransform: 'uppercase' }}>{'#Деньги\nпод\nконтролем'}</Text>
+      {['#Деньги', 'под', 'контролем'].map(l => <Text key={l} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.5} style={{ fontFamily: F.hx, fontSize: HS, lineHeight: HS * 1.04, letterSpacing: -HS * .04, color: '#ffffffd9', textTransform: 'uppercase' }}>{l}</Text>)}
     </View>
     <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 20, paddingBottom: ins.bottom + 20, gap: 12 }}>
       <Pressable style={({ pressed }) => [btn('#F7F7F7', BRAND.black), pressed && { opacity: .85 }]} onPress={() => { tap(); Alert.alert('Вход через Google', 'Вход через Google появится в следующем обновлении приложения. Пока войдите по почте — это тот же аккаунт, что и на сайте.') }}>
