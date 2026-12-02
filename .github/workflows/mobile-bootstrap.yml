@@ -21,10 +21,10 @@ jobs:
           set -x
           npx --yes create-expo-app@latest koi-tmp --template blank-typescript@sdk-57 --no-install
           cd koi-tmp
-          CF=$(npm view @babel/code-frame version); echo "code-frame latest: $CF"
-          node -e "const f='package.json';const p=require('./'+f);p.overrides={...(p.overrides||{}),'@babel/code-frame':process.argv[1]};require('fs').writeFileSync(f,JSON.stringify(p,null,2))" "$CF"
+          export NPM_CONFIG_BEFORE=2026-11-20T00:00:00Z
+          echo "NPM_CONFIG_BEFORE=2026-11-20T00:00:00Z" >> $GITHUB_ENV
           cat package.json
-          npm install || (grep -h "code-frame" ~/.npm/_logs/*.log | head -20; exit 1)
+          npm install
           npx expo install expo-router react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar \
             @react-native-async-storage/async-storage expo-font expo-splash-screen react-native-svg expo-haptics \
             @expo-google-fonts/unbounded @expo-google-fonts/onest expo-linear-gradient expo-blur \
