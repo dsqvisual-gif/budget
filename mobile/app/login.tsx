@@ -4,7 +4,7 @@ import { Redirect, router } from 'expo-router';
 import Svg, { Defs, RadialGradient, Stop, Ellipse } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../src/store';
-import { Icon, tap } from '../src/ui';
+import { Icon, Logo, tap } from '../src/ui';
 import { F, BRAND } from '../src/theme';
 
 const SITE = 'https://dsqvisual-gif.github.io/budget/';
@@ -38,8 +38,8 @@ export default function Login() {
   const txt = (c: string) => ({ fontFamily: F.s, fontSize: 16, color: c });
   return <View style={{ flex: 1, backgroundColor: BRAND.black }}>
     <Glow w={width} h={height} />
-    <View style={{ position: 'absolute', top: ins.top + 14, left: 20, right: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
-      <Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffb0' }}>Учёт финансов</Text><Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffb0' }}>{new Date().getFullYear()}</Text>
+    <View style={{ position: 'absolute', top: ins.top + 14, left: 20, right: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Logo small /><Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffb0' }}>Учёт финансов</Text>
     </View>
     <View style={{ position: 'absolute', top: height * .27, left: 20, right: 20 }}>
       {['#Деньги', 'под', 'контролем'].map(l => <Text key={l} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.5} style={{ fontFamily: F.hx, fontSize: HS, lineHeight: HS * 1.04, letterSpacing: -HS * .04, color: '#ffffffd9', textTransform: 'uppercase' }}>{l}</Text>)}

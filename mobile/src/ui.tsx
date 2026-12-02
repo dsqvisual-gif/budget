@@ -10,6 +10,16 @@ import { useStore } from './store';
 
 export const tap = () => { if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => { }) };
 
+const MARK_XML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="250 320 755 650"><g fill="currentColor" fill-rule="evenodd"><path d="M263,510 C263,440 315,390 378,384 L876,337 C915,334 946,366 946,402 L946,462 L878,462 L878,425 C878,411 866,402 852,403 L380,444 C364,446 353,458 353,470 C353,483 362,493 375,493 L890,493 C945,493 991,540 991,594 L991,626 L925,626 L925,592 C925,574 913,559 895,559 L368,559 C352,559 338,556 328,551 L328,830 C328,860 352,888 384,888 L880,888 C906,888 925,868 925,845 L925,817 L991,817 L991,845 C991,905 942,953 882,953 L380,953 C315,953 263,898 263,830 Z"/><rect x="384" y="627" width="67" height="196"/><rect x="498" y="627" width="68" height="196"/><rect x="613" y="627" width="68" height="196"/><path d="M830,637 L991,637 L991,805 L830,805 A84,84 0 0 1 830,637 Z M838,689 A32,32 0 1 0 838,753 A32,32 0 1 0 838,689 Z"/></g></svg>';
+// Логотип KOIIIELEK (кошелёк) — в цветной плашке, как на сайте
+export function Logo({ small }: { small?: boolean }) {
+  const h = small ? 16 : 21;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: small ? 6 : 8, backgroundColor: BRAND.lime, borderRadius: small ? 11 : 14, paddingVertical: small ? 6 : 8, paddingLeft: small ? 8 : 10, paddingRight: small ? 11 : 14, alignSelf: 'flex-start' }}>
+    <SvgXml xml={MARK_XML.replace(/currentColor/g, '#131313')} width={h * 755 / 650} height={h} />
+    <Text style={{ fontFamily: F.hx, fontSize: small ? 13 : 16, color: '#131313', letterSpacing: .3 }}>KOIIIELEK</Text>
+  </View>;
+}
+
 export function Icon({ name, size = 20, color, sw = 1.8 }: { name: string; size?: number; color: string; sw?: number }) {
   const xml = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[name] || IC.dots}</svg>`;
   return <SvgXml xml={xml} width={size} height={size} />;

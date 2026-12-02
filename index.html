@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131313">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,7 +63,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .inc{color:var(--inc)}.exp{color:var(--bad)}
 h1{font:700 clamp(24px,3.2vw,34px)/1.05 Unbounded,sans-serif;margin:0;letter-spacing:-.02em;text-wrap:balance}
 h2{font:700 17px/1.2 Unbounded,sans-serif;margin:0;letter-spacing:-.01em}
-.logo{display:inline-block;background:#D2FF52;color:#131313;font:800 16px/1 Unbounded,sans-serif;letter-spacing:.02em;padding:10px 14px;border-radius:14px;white-space:nowrap}h3{font-size:20px;margin:0}
+.logo{display:inline-flex;align-items:center;gap:8px;background:#D2FF52;color:#131313;font:800 16px/1 Unbounded,sans-serif;letter-spacing:.02em;padding:8px 14px 8px 10px;border-radius:14px;white-space:nowrap}
+.lmark{width:24px;height:21px;flex:none}
+.logo.sm{font-size:13px;padding:6px 11px 6px 8px;border-radius:11px;gap:6px}.logo.sm .lmark{width:19px;height:16px}h3{font-size:20px;margin:0}
 
 /* каркас */
 .shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
@@ -507,6 +510,8 @@ down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',up:'<path d="M12 15V4M7 9l5-5 5
 drag:'<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
 check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/>',cloud:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18z"/>'
 };
+const MARK='<svg class="lmark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="250 320 755 650"><g fill="currentColor" fill-rule="evenodd"><path d="M263,510 C263,440 315,390 378,384 L876,337 C915,334 946,366 946,402 L946,462 L878,462 L878,425 C878,411 866,402 852,403 L380,444 C364,446 353,458 353,470 C353,483 362,493 375,493 L890,493 C945,493 991,540 991,594 L991,626 L925,626 L925,592 C925,574 913,559 895,559 L368,559 C352,559 338,556 328,551 L328,830 C328,860 352,888 384,888 L880,888 C906,888 925,868 925,845 L925,817 L991,817 L991,845 C991,905 942,953 882,953 L380,953 C315,953 263,898 263,830 Z"/><rect x="384" y="627" width="67" height="196"/><rect x="498" y="627" width="68" height="196"/><rect x="613" y="627" width="68" height="196"/><path d="M830,637 L991,637 L991,805 L830,805 A84,84 0 0 1 830,637 Z M838,689 A32,32 0 1 0 838,753 A32,32 0 1 0 838,689 Z"/></g></svg>';
+const LOGO=`<span class="logo">${MARK}KOIIIELEK</span>`;
 const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''} aria-hidden="true">${IC[n]||IC.dots}</svg>`;
 const CAT_ICONS=['cal','cart','coffee','food','bus','car','home','bolt','health','sport','beauty','clothes','ticket','phone','gift','book','plane','paw','baby','tool','tax','salary','coins','bank','trend','piggy','card','dots'];
 const WTYPES={card:['Карта','card'],cash:['Наличные','cash'],bank:['Вклад','bank'],save:['Копилка','piggy'],other:['Другое','coins']};
@@ -686,7 +691,7 @@ function renderSync(){const el=$('#sync');if(el)el.outerHTML=syncBadge()}
 function syncBadge(){const m=MODE==='cloud'?{ok:['ok','Синхронизировано'],saving:['saving','Сохраняю…'],err:['err','Нет связи с облаком']}[SYNC]||['saving','Подключение…']:['','Только на этом устройстве'];return`<div class="sync ${m[0]}" id="sync"><i></i>${m[1]}</div>`}
 function avatar(){if(USER?.photo)return`<span class="ava"><img src="${esc(USER.photo)}" alt="" referrerpolicy="no-referrer"></span>`;const n=(USER?.name||USER?.email||'Я').trim();return`<span class="ava">${esc(n[0].toUpperCase())}</span>`}
 function shell(inner){const r=route();
- return`<div class="shell"><aside class="side"><div class="brand"><span class="logo">KOIIIELEK</span></div><nav class="nav">${Object.keys(ROUTES).map(k=>`<a href="#${k}" class="${r===k?'on':''}">${ic(NAVI[k])}${ROUTES[k]}${k==='plans'&&lateCount()?`<em class="nb">${lateCount()}</em>`:''}</a>`).join('')}</nav>
+ return`<div class="shell"><aside class="side"><div class="brand">${LOGO}</div><nav class="nav">${Object.keys(ROUTES).map(k=>`<a href="#${k}" class="${r===k?'on':''}">${ic(NAVI[k])}${ROUTES[k]}${k==='plans'&&lateCount()?`<em class="nb">${lateCount()}</em>`:''}</a>`).join('')}</nav>
  <div class="foot">${syncBadge()}<div class="who">${MODE==='cloud'?avatar()+`<div style="min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(USER?.name||'Аккаунт')}</div><div class="tiny muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(USER?.email||'')}</div></div>`:`<a class="btn sm wide" href="#prefs">${CFG?GOOGLE+'Войти':ic('prefs')+'Режим и данные'}</a>`}</div></div></aside>
  <main>${inner}</main>
  <nav class="tabbar">${['overview','ops'].map(k=>`<a href="#${k}" class="${r===k?'on':''}">${ic(NAVI[k])}<span>${ROUTES[k]}</span></a>`).join('')}<button class="plus" data-act="txNew" aria-label="Добавить операцию"><span>${ic('plus')}</span></button><a href="#plans" class="${r==='plans'?'on':''}">${ic('cal')}<span>Рассрочки</span>${lateCount()?`<em class="nb">${lateCount()}</em>`:''}</a><button data-act="more" class="${['wallets','cats','goals','debts','prefs','reports'].includes(r)?'on':''}">${ic('menu')}<span>Ещё</span></button></nav></div>`}
@@ -828,13 +833,13 @@ function authBtns(dark){const last=LS.get('budget.lastAuth');return`<button clas
 function vLogin(){const hasLocal=!!LS.get('budget.state');const last=LS.get('budget.lastAuth');
  const feats=[['card','Счета в любой валюте','Карты, наличные, вклады. Общий баланс пересчитывается в основную валюту по актуальному курсу.'],['swap','Переводы в одно касание','Перетащите счёт на другой — и перевод готов. Курс и комиссия учитываются автоматически.'],['tag','Лимиты по категориям','Месячный лимит на каждую категорию и подкатегории. Перерасход видно сразу.'],['target','Цели и накопления','Отпуск, подушка, покупка. KOIIIELEK посчитает, сколько откладывать в месяц.'],['hand','Долги без путаницы','Кто вам должен и кому должны вы: возвраты частями, сроки и напоминание о просрочке.'],['pie','Понятные отчёты','Структура расходов, динамика за год, крупнейшие траты и экспорт в CSV.']];
  return`<div class="land">
- <section class="lhero"><nav class="lnav"><span class="logo">KOIIIELEK</span><div class="links"><button data-act="scrollTo" data-v="how">Как это работает</button><button data-act="scrollTo" data-v="feat">Возможности</button><button data-act="scrollTo" data-v="go">Начать</button></div><div class="topr">${installBtn('bl ghost sm')}<button class="bl lime sm" data-act="authOpen">Войти</button></div></nav>
+ <section class="lhero"><nav class="lnav">${LOGO}<div class="links"><button data-act="scrollTo" data-v="how">Как это работает</button><button data-act="scrollTo" data-v="feat">Возможности</button><button data-act="scrollTo" data-v="go">Начать</button></div><div class="topr">${installBtn('bl ghost sm')}<button class="bl lime sm" data-act="authOpen">Войти</button></div></nav>
  <div class="stage"><h1 class="mega fit"><span><span class="hash">#</span>Деньги</span><span class="r2">под</span><span class="r3">контролем</span></h1>
  <div class="glass g1"><div class="gi">${ic('card',28)}</div><b>970 430 ₸</b><span>Основная карта</span></div>
  <div class="glass g2"><div class="gi">${ic('swap',28)}</div><b>+100 000 ₸</b><span>Перевод на депозит</span></div>${SQ1}${SQ2}
  <button class="stick" data-act="startTry" aria-label="Начать бесплатно"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="cpath" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs><text><textPath href="#cpath">НАЧАТЬ БЕСПЛАТНО • НАЧАТЬ БЕСПЛАТНО •</textPath></text></svg><svg class="core" viewBox="0 0 60 60" aria-hidden="true"><path d="M10 44c4-22 18-30 26-22s-8 20-2 22 14-12 16-26"/></svg></button></div>
  <div class="hcta"><p>Карты, наличные и вклады в любых валютах. Переводы, лимиты, цели и долги — в одном красивом приложении.</p>${authBtns(false)}</div></section>
- <section class="mob"><div class="mtop"><span>Учёт финансов</span><span>2026</span></div><div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="mbig fit" aria-hidden="true"><span>#Деньги</span><span>под</span><span>контролем</span></div>
+ <section class="mob"><div class="mtop"><span class="logo sm">${MARK}KOIIIELEK</span><span>Учёт финансов</span></div><div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="mbig fit" aria-hidden="true"><span>#Деньги</span><span>под</span><span>контролем</span></div>
  <div class="mcont">
  <button class="mb light" data-act="google">${GOOGLE}Продолжить с Google${last==='google'?'<span class="badge">Последний вход</span>':''}</button>
  <button class="mb dark" data-act="emailOpen">${ic('mail')}Продолжить с почтой${last==='email'?'<span class="badge">Последний вход</span>':''}</button>
@@ -846,7 +851,7 @@ function vLogin(){const hasLocal=!!LS.get('budget.state');const last=LS.get('bud
  <div class="scard"><h3>Копите<br>на цели</h3><p>Ставьте лимиты и цели — KOIIIELEK подскажет, сколько откладывать</p><span class="pill l">91 429 ₸ / мес</span></div></div></section>
  <section class="feat2" id="feat"><h2>Всё для ваших <em>денег</em></h2><div class="fgrid">${feats.map(([i,t,d])=>`<div class="fi"><div class="fic">${ic(i,24)}</div><b>${t}</b><p>${d}</p></div>`).join('')}</div></section>
  <section class="ctab" id="go"><h2>Начните вести бюджет сегодня</h2><div class="row2"><button class="bl dark" data-act="authOpen">Создать аккаунт</button><button class="bl white" data-act="startTry">Без регистрации</button></div></section>
- <footer class="lfoot"><span class="logo">KOIIIELEK</span><span class="flinks"><a href="#privacy">Политика конфиденциальности</a><a href="#terms">Условия использования</a></span><span>© 2026 KOIIIELEK</span></footer></div>`}
+ <footer class="lfoot">${LOGO}<span class="flinks"><a href="#privacy">Политика конфиденциальности</a><a href="#terms">Условия использования</a></span><span>© 2026 KOIIIELEK</span></footer></div>`}
 function notReady(){ask('Вход ещё настраивается','Вход через Google и по почте заработает после подключения Firebase. Пока можно пользоваться без регистрации — данные сохранятся на этом устройстве.',[{l:'Попробовать без регистрации',v:'try',c:'pri'}]).then(v=>{if(v==='try')ACT.startTry()})}
 function openEmail(mode='in',email=''){MCTX={mode};
  modal(`${sh(mode==='up'?'Регистрация':'Вход по почте')}<div class="body"><div class="seg full"><button type="button" data-act="emMode" data-v="in" class="${mode==='in'?'on':''}">Вход</button><button type="button" data-act="emMode" data-v="up" class="${mode==='up'?'on':''}">Регистрация</button></div>
@@ -939,7 +944,7 @@ function vDoc(k){const P=k==='privacy';
  <h2>6. Запрещено</h2><ul><li>пытаться получить доступ к чужим данным или к системе Сервиса;</li><li>использовать автоматические средства для перегрузки Сервиса;</li><li>использовать Сервис для незаконной деятельности.</li></ul>
  <h2>7. Прекращение использования</h2><p>Вы можете в любой момент перестать пользоваться Сервисом и удалить аккаунт со всеми данными в разделе «Настройки».</p>
  <h2>8. Изменения и контакты</h2><p>Мы можем обновлять эти условия; дата редакции указана вверху. Продолжая пользоваться Сервисом после изменений, вы принимаете новую редакцию. По вопросам ${contactLine()}.</p>`;
- return`<div class="doc"><div class="dtop"><button class="btn sm" data-act="docBack">${ic('left',18)}Назад</button><span class="logo">KOIIIELEK</span></div><article>${body}<div class="switch"><a class="btn" href="#${P?'terms':'privacy'}">${P?'Условия использования':'Политика конфиденциальности'}</a></div></article></div>`}
+ return`<div class="doc"><div class="dtop"><button class="btn sm" data-act="docBack">${ic('left',18)}Назад</button>${LOGO}</div><article>${body}<div class="switch"><a class="btn" href="#${P?'terms':'privacy'}">${P?'Условия использования':'Политика конфиденциальности'}</a></div></article></div>`}
 
 /* ---------- форма операции ---------- */
 function openTx(p={}){const ws=activeW();if(!ws.length){toast('Сначала добавьте счёт');openWallet();return}
