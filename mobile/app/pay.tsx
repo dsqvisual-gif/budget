@@ -26,7 +26,7 @@ export default function Pay() {
     <SheetHead title="Оплата рассрочки" />
     <ScrollView contentContainerStyle={{ paddingHorizontal: 20, gap: 16 }}>
       <T v="small">{p.name} · платёж {idx + 1} из {p.months} · срок {dShort(x.due)}</T>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, borderBottomWidth: 2, borderColor: theme.line }}><TextInput value={amt} onChangeText={setAmt} keyboardType="decimal-pad" style={{ flex: 1, fontFamily: F.b, fontSize: 40, color: theme.ink, padding: 0 }} /><Text style={{ fontFamily: F.s, fontSize: 26, color: theme.mute }}>{sym(p.currency)}</Text></View>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, borderBottomWidth: 2, borderColor: theme.line }}><TextInput value={amt} onChangeText={setAmt} keyboardType="decimal-pad" style={{ flex: 1, minWidth: 0, width: '100%', fontFamily: F.b, fontSize: 40, color: theme.ink, padding: 0 }} /><Text style={{ fontFamily: F.s, fontSize: 26, color: theme.mute }}>{sym(p.currency)}</Text></View>
       <View style={{ gap: 6 }}><T v="label">Списать со счёта</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{ws.map(w => <Chip key={w.id} title={w.name} on={wid === w.id} onPress={() => setWid(w.id)} />)}<Chip title="Не списывать" on={!wid} onPress={() => setWid('')} /></View>
         <T v="tiny">«Не списывать» — если оплатили раньше или не из этого приложения.</T></View>
       {err ? <T v="b" c={theme.bad}>{err}</T> : null}

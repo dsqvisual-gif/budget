@@ -80,7 +80,7 @@ export function Field({ label, style, inputStyle, ...p }: { label?: string; styl
   const { theme } = useStore();
   return <View style={[{ gap: 6 }, style]}>
     {label ? <T v="label">{label}</T> : null}
-    <TextInput placeholderTextColor={theme.mute} style={[{ minHeight: 48, borderRadius: 13, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.soft, paddingHorizontal: 14, fontFamily: F.r, fontSize: 16, color: theme.ink }, inputStyle]} {...p} />
+    <TextInput placeholderTextColor={theme.mute} style={[{ minWidth: 0, minHeight: 48, borderRadius: 13, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.soft, paddingHorizontal: 14, fontFamily: F.r, fontSize: 16, color: theme.ink }, inputStyle]} {...p} />
   </View>;
 }
 

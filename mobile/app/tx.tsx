@@ -58,7 +58,7 @@ export default function TxForm() {
     <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
       <Seg full items={[['expense', 'Расход'], ['income', 'Доход'], ['transfer', 'Перевод']]} value={type} onChange={v => { if (v !== type) { setType(v); setCat(null); setSub(null); if (v === 'transfer' && (!to || to === wallet)) setTo(ws.find(x => x.id !== wallet)?.id || '') } }} />
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, borderBottomWidth: 2, borderColor: theme.line, paddingBottom: 4 }}>
-        <TextInput value={amt} onChangeText={v => { setAmt(v); autoTo(v) }} placeholder="0" placeholderTextColor={theme.mute} keyboardType="decimal-pad" autoFocus={!orig} style={{ flex: 1, fontFamily: F.b, fontSize: 40, color: theme.ink, padding: 0 }} />
+        <TextInput value={amt} onChangeText={v => { setAmt(v); autoTo(v) }} placeholder="0" placeholderTextColor={theme.mute} keyboardType="decimal-pad" autoFocus={!orig} style={{ flex: 1, minWidth: 0, width: '100%', fontFamily: F.b, fontSize: 40, color: theme.ink, padding: 0 }} />
         <Text style={{ fontFamily: F.s, fontSize: 26, color: theme.mute }}>{sym(cur)}</Text>
       </View>
       {type === 'transfer' ? <>
@@ -66,7 +66,7 @@ export default function TxForm() {
         <View style={{ gap: 6 }}><T v="label">Куда</T><Wp sel={to} dis={wallet} onPick={id => { setTo(id); setToManual(false); autoTo(amt, w, c.W(id)) }} /></View>
         {cross ? <View style={{ gap: 6 }}>
           <T v="label">Зачислится на «{w2!.name}»</T>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, borderBottomWidth: 2, borderColor: theme.line }}><TextInput value={toAmt} onChangeText={v => { setToAmt(v); setToManual(true) }} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={theme.mute} style={{ flex: 1, fontFamily: F.b, fontSize: 26, color: theme.ink, padding: 0 }} /><Text style={{ fontFamily: F.s, fontSize: 18, color: theme.mute }}>{sym(w2!.currency)}</Text></View>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, borderBottomWidth: 2, borderColor: theme.line }}><TextInput value={toAmt} onChangeText={v => { setToAmt(v); setToManual(true) }} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={theme.mute} style={{ flex: 1, minWidth: 0, width: '100%', fontFamily: F.b, fontSize: 26, color: theme.ink, padding: 0 }} /><Text style={{ fontFamily: F.s, fontSize: 18, color: theme.mute }}>{sym(w2!.currency)}</Text></View>
           <T v="tiny">{a > 0 && calc(toAmt) > 0 ? `Курс операции: 1 ${w!.currency} = ${Math.round(calc(toAmt) / a * 10000) / 10000} ${w2!.currency}` : `По текущему курсу: 1 ${w!.currency} = ${Math.round(c.conv(1, w!.currency, w2!.currency) * 10000) / 10000} ${w2!.currency}`}</T>
         </View> : null}
         <Field label={`Комиссия, ${sym(cur)} (спишется со счёта «${w?.name || ''}»)`} value={fee} onChangeText={setFee} keyboardType="decimal-pad" placeholder="0" />

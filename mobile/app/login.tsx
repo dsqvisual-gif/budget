@@ -40,7 +40,7 @@ export default function Login() {
       <Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffb0' }}>Учёт финансов</Text><Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffb0' }}>{new Date().getFullYear()}</Text>
     </View>
     <View style={{ position: 'absolute', top: height * .27, left: 20, right: 20 }}>
-      <Text style={{ fontFamily: F.hx, fontSize: Math.min(54, width * .12), lineHeight: Math.min(54, width * .12) * .98, letterSpacing: -2, color: '#ffffffd9', textTransform: 'uppercase' }}>{'#Деньги\nпод\nконтролем'}</Text>
+      <Text style={{ fontFamily: F.hx, fontSize: Math.min(50, width * .102), lineHeight: Math.min(50, width * .102) * 1.02, letterSpacing: -2, color: '#ffffffd9', textTransform: 'uppercase' }}>{'#Деньги\nпод\nконтролем'}</Text>
     </View>
     <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 20, paddingBottom: ins.bottom + 20, gap: 12 }}>
       <Pressable style={({ pressed }) => [btn('#F7F7F7', BRAND.black), pressed && { opacity: .85 }]} onPress={() => { tap(); Alert.alert('Вход через Google', 'Вход через Google появится в следующем обновлении приложения. Пока войдите по почте — это тот же аккаунт, что и на сайте.') }}>

@@ -21,7 +21,7 @@ export default function Prefs() {
         <SyncBadge />
         <Btn icon="out" title={mode === 'cloud' ? 'Выйти' : 'На стартовый экран'} onPress={out} />
       </Card>
-      <Card style={{ gap: 10 }}><T v="h2">Тема</T><Seg full items={[['system', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']]} value={S.settings.theme} onChange={v => commit(s => { s.settings.theme = v as any })} /></Card>
+      <Card style={{ gap: 10 }}><T v="h2">Тема</T><Seg full items={[['system', 'Системная'], ['light', 'Светлая'], ['dark', 'Тёмная']]} value={S.settings.theme} onChange={v => commit(s => { s.settings.theme = v as any })} /></Card>
       <Card style={{ gap: 10 }}><T v="h2">Данные</T>
         <Btn title="Заполнить примером данных" onPress={() => Alert.alert('Заполнить примером?', 'Текущие данные будут заменены примером.', [{ text: 'Отмена', style: 'cancel' }, { text: 'Заменить', style: 'destructive', onPress: () => commit(s => { const d = demoState(); Object.assign(s, d, { settings: { ...d.settings, theme: s.settings.theme } }) }, { undo: true, toast: 'Загружен пример данных' }) }])} />
         <T v="tiny">{S.txs.length} операций · {S.wallets.length} счетов · {S.categories.length} категорий · {S.plans.length} рассрочек</T>
