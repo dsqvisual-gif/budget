@@ -1,4 +1,4 @@
-# Бюджет — веб-приложение для учёта личных финансов
+# KOIIIELEK — веб-приложение для учёта личных финансов
 
 Приложение целиком помещается в один файл `index.html`, сборка не нужна. Без настройки оно работает
 в локальном режиме: данные хранятся в браузере. Когда вы подключите Firebase (бесплатный тариф Spark),
@@ -30,7 +30,9 @@
 ## Подключение входа через Google (≈10 минут)
 
 1. Откройте https://console.firebase.google.com и нажмите **Create a project** (Google Analytics не нужен).
-2. **Build → Authentication → Get started → Sign-in method → Google → Enable**. Укажите почту поддержки и сохраните.
+2. **Build → Authentication → Get started → Sign-in method**:
+   - **Google → Enable**, укажите почту поддержки, сохраните;
+   - **Email/Password → Enable** (первый переключатель), сохраните — это вход по почте с паролем и сбросом пароля по ссылке.
 3. **Build → Firestore Database → Create database**. Выберите регион (например, `europe-west`) и режим **production**.
 4. Во вкладке **Rules** Firestore вставьте содержимое файла `firestore.rules` и нажмите **Publish**.
    Правила разрешают каждому пользователю доступ только к своим данным.
@@ -56,6 +58,8 @@ firebase use --add            # выберите свой проект
 firebase deploy               # выложит index.html и правила Firestore
 ```
 
+Сейчас сайт уже опубликован на GitHub Pages: https://dsqvisual-gif.github.io/budget/ — для него добавьте `dsqvisual-gif.github.io` в **Authentication → Settings → Authorized domains**.
+
 **Вариант Б — любой статический хостинг** (GitHub Pages, Netlify, Vercel):
 загрузите `index.html`, затем добавьте домен сайта в
 **Authentication → Settings → Authorized domains**, иначе Google не разрешит вход.
@@ -77,3 +81,7 @@ firebase deploy               # выложит index.html и правила Fire
 
 Регулярные платежи и напоминания, PWA (установка на телефон и работа без сети), импорт банковских выписок CSV,
 общий бюджет на двоих (общий документ с несколькими `uid` в правилах), ПИН-код на вход.
+
+## Вход через Apple
+
+Пока не подключён: для него нужен платный аккаунт Apple Developer ($99 в год). Когда он появится — включите провайдер Apple в Firebase Authentication, и кнопку можно будет добавить.
