@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "KOIIIELEK",
+    "slug": "koiiielek",
+    "scheme": "koiiielek",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#131313",
+    "ios": {
+      "bundleIdentifier": "kz.koiiielek.app",
+      "supportsTablet": false,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "kz.koiiielek.app",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#1C46F5" },
+      "edgeToEdgeEnabled": true
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "resizeMode": "contain", "backgroundColor": "#131313" }]
+    ]
+  }
+}

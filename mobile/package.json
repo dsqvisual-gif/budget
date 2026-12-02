@@ -1,7 +1,7 @@
 {
-  "name": "koi-tmp",
+  "name": "koiiielek",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/onest": "^0.4.2",
     "@expo-google-fonts/unbounded": "^0.4.1",
@@ -34,7 +34,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
   },
   "private": true
 }
