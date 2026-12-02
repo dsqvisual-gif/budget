@@ -323,6 +323,41 @@ table.rates input{min-height:40px;text-align:right}
 }
 @keyframes drift{to{transform:translate(4%,3%) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.stick svg.ring,.glow{animation:none}}
+
+.mini{display:none}
+@media(max-width:600px){
+ .ovw .top{margin-bottom:10px}.ovw .top h1{display:none}.ovw .top>.topr{width:100%}.ovw .mnav{width:100%;justify-content:space-between}.ovw .mnav span{flex:1}
+ .ovw .hero{grid-template-columns:minmax(0,1fr);gap:0}.ovw .hero .fig:not(.main){display:none}
+ .ovw .hero .main{padding:14px 16px 12px;border-radius:18px}.ovw .hero .main .v{font-size:28px}
+ .ovw .hero .main::after{width:96px;height:96px;right:-34px;top:-34px;bottom:auto}
+ .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff38}
+ .mini span{display:block;font-size:12px;opacity:.75}.mini b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+ .mini div:first-child b{color:#D2FF52}
+ .ovw .sec{margin-top:12px}.ovw .sech{margin-bottom:6px;align-items:center;flex-wrap:nowrap}.ovw .sech h2{font-size:14px}
+ .ovw .sech .btn{min-height:30px;width:30px;padding:0;border-radius:9px}.ovw .bt,.ovw .hint,.ovw .oexp .sech .small{display:none}
+ .ovw .owal .wrow,.ovw .oinc .cgrid{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;margin:0 -14px;padding:2px 14px 4px}
+ .ovw .owal .wrow::-webkit-scrollbar,.ovw .oinc .cgrid::-webkit-scrollbar{display:none}
+ .ovw .wal{flex:0 0 134px;padding:8px 11px 9px;border-top-width:3px;border-radius:14px;touch-action:pan-x}
+ .ovw .wal .n{font-size:13px}.ovw .wal .b{font-size:16px;margin-top:1px}.ovw .wal .tiny{display:none}
+ .ovw .wal.add{flex:0 0 58px;min-height:0;font-size:0;gap:0}
+ .ovw .oinc .cat{flex:0 0 auto;display:grid;grid-template-columns:30px auto;column-gap:8px;row-gap:0;align-items:center;padding:7px 12px 7px 7px;border-radius:14px}
+ .ovw .oinc .cat .ic{grid-row:span 2;width:30px;height:30px;border-radius:9px}.ovw .oinc .cat .nm{font-size:12.5px;font-weight:500}.ovw .oinc .cat .sp{font-size:13px}
+ .ovw .oinc .cat .lim,.ovw .oinc .cat .bar{display:none}.ovw .oinc .cat.add{display:flex;font-size:0;min-height:0;padding:0 14px}
+ .ovw .oexp .cgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .ovw .oexp .cat{padding:7px 4px 8px;align-items:center;text-align:center;gap:3px;border-radius:14px}
+ .ovw .oexp .cat .ic{width:30px;height:30px;border-radius:9px}.ovw .oexp .cat .ic svg{width:18px;height:18px}
+ .ovw .oexp .cat .nm{font-size:11.5px;font-weight:500;width:100%}.ovw .oexp .cat .sp{font-size:12px}
+ .ovw .oexp .cat .lim{display:none}.ovw .oexp .cat .bar{height:3px;width:80%}.ovw .oexp .over .sp{color:var(--bad)}
+ .ovw .oexp .cat.add{min-height:0;font-size:0}
+ .ovw .orec{display:none}
+ .ovw .oexp .cgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none;grid-auto-columns:calc((100% - 18px)/4.3);overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 4px;scroll-padding:0 14px}
+ .ovw .oexp .cgrid::-webkit-scrollbar{display:none}
+ .ovw .oexp .sech .topr{margin-left:auto}
+ .ovw .hero .main .tiny{display:none}.ovw .hero .main{padding:12px 16px 12px}.ovw .hero .main .lbl{font-size:13px}
+ .ovw .mini{margin-top:8px;padding-top:8px}
+ .ovw .owal .wal{padding:8px 11px}
+ main:has(.ovw){padding-top:12px;padding-bottom:96px}
+}
 .tabbar,.hide-d{display:none}
 @media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero .main,.hero .fig:last-child{grid-column:1/-1}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
@@ -632,18 +667,18 @@ function vOverview(){const r=mRange(UI.y,UI.m),st=stats(r),bal=balances(),tot=to
  const lim=S.categories.filter(c=>c.kind==='expense'&&c.limit).reduce((s,c)=>s+c.limit,0);
  const ws=activeW();const recent=[...S.txs].sort(sortTx).slice(0,7);
  const goals=S.goals.slice(0,3),debts=S.debts.filter(d=>!d.closed);
- return top('Обзор',mnav())+`<div class="hero">
- <div class="panel fig main"><div class="lbl">Всего на счетах</div><div class="v num">${fmt(tot,B())}</div><div class="tiny">${ws.filter(w=>!w.excluded).length} ${plural(ws.filter(w=>!w.excluded).length,'счёт','счёта','счетов')} · пересчёт в ${esc(B())}</div></div>
+ return `<div class="ovw">`+top('Обзор',mnav())+`<div class="hero">
+ <div class="panel fig main"><div class="lbl">Всего на счетах</div><div class="v num">${fmt(tot,B())}</div><div class="tiny">${ws.filter(w=>!w.excluded).length} ${plural(ws.filter(w=>!w.excluded).length,'счёт','счёта','счетов')} · пересчёт в ${esc(B())}</div><div class="mini"><div><span>Доходы</span><b class="num">${fmt(st.inc,B(),1)}</b></div><div><span>Расходы</span><b class="num">${fmt(-st.exp,B())}</b></div><div><span>Итог</span><b class="num">${fmt(st.net,B(),1)}</b></div></div></div>
  <div class="panel fig"><div class="lbl">Доходы за месяц</div><div class="v num inc">${fmt(st.inc,B())}</div></div>
  <div class="panel fig"><div class="lbl">Расходы за месяц</div><div class="v num">${fmt(st.exp,B())}</div>${lim?`<div class="bar ${st.exp>lim?'over':''}" style="--c:var(--ink)"><i style="width:${Math.min(100,st.exp/lim*100)}%"></i></div><div class="tiny muted num" style="margin-top:4px">из лимитов ${fmt(lim,B())}</div>`:''}</div>
  <div class="panel fig"><div class="lbl">Итог месяца</div><div class="v num ${st.net>=0?'inc':'exp'}">${fmt(st.net,B(),1)}</div></div></div>
- <section class="sec"><div class="sech"><h2>Счета</h2><a class="btn sm" href="#wallets">${ic('edit',16)}Настроить</a><span class="tiny muted hint" style="flex-basis:100%">${ic('drag',16)}Перетащите счёт на категорию — расход или доход, на другой счёт — перевод</span></div>
+ <section class="sec owal"><div class="sech"><h2>Счета</h2><a class="btn sm" href="#wallets" aria-label="Настроить счета">${ic('edit',16)}<span class="bt">Настроить</span></a><span class="tiny muted hint" style="flex-basis:100%">${ic('drag',16)}Перетащите счёт на категорию — расход или доход, на другой счёт — перевод</span></div>
  <div class="wrow">${ws.map(w=>walCard(w,bal[w.id])).join('')}<button class="wal add" data-act="walNew">${ic('plus')} Счёт</button></div></section>
- <section class="sec"><div class="sech"><h2>Доходы</h2><button class="btn sm" data-act="catManage" data-v="income">${ic('edit',16)}Настроить</button></div><div class="cgrid">${S.categories.filter(c=>c.kind==='income').map(c=>catTile(c,inc[c.id]?.v||0)).join('')}<button class="cat add" data-act="catNew" data-kind="income">${ic('plus')} Категория</button></div></section>
- <section class="sec"><div class="sech"><h2>Расходы</h2><div class="topr">${ex._?`<span class="small muted num">без категории: ${fmt(ex._.v,B())}</span>`:''}<button class="btn sm" data-act="catManage" data-v="expense">${ic('edit',16)}Настроить</button></div></div><div class="cgrid">${S.categories.filter(c=>c.kind==='expense').map(c=>catTile(c,ex[c.id]?.v||0)).join('')}<button class="cat add" data-act="catNew" data-kind="expense">${ic('plus')} Категория</button></div></section>
- <section class="sec cols"><div class="panel"><div class="sech"><h2>Последние операции</h2><a href="#ops" class="small muted">Все операции</a></div>${recent.length?recent.map(txRow).join(''):emptyBox('Операций пока нет','Добавьте первую через кнопку «Операция» или перетащите счёт на категорию.')}</div>
+ <section class="sec oinc"><div class="sech"><h2>Доходы</h2><button class="btn sm" data-act="catManage" data-v="income" aria-label="Настроить доходы">${ic('edit',16)}<span class="bt">Настроить</span></button></div><div class="cgrid">${S.categories.filter(c=>c.kind==='income').map(c=>catTile(c,inc[c.id]?.v||0)).join('')}<button class="cat add" data-act="catNew" data-kind="income">${ic('plus')} Категория</button></div></section>
+ <section class="sec oexp"><div class="sech"><h2>Расходы</h2><div class="topr">${ex._?`<span class="small muted num">без категории: ${fmt(ex._.v,B())}</span>`:''}<button class="btn sm" data-act="catManage" data-v="expense" aria-label="Настроить расходы">${ic('edit',16)}<span class="bt">Настроить</span></button></div></div><div class="cgrid">${S.categories.filter(c=>c.kind==='expense').map(c=>catTile(c,ex[c.id]?.v||0)).join('')}<button class="cat add" data-act="catNew" data-kind="expense">${ic('plus')} Категория</button></div></section>
+ <section class="sec cols orec"><div class="panel"><div class="sech"><h2>Последние операции</h2><a href="#ops" class="small muted">Все операции</a></div>${recent.length?recent.map(txRow).join(''):emptyBox('Операций пока нет','Добавьте первую через кнопку «Операция» или перетащите счёт на категорию.')}</div>
  <div class="stack">${goals.length?`<div class="panel"><div class="sech"><h2>Цели</h2><a href="#goals" class="small muted">Все</a></div>${goals.map(g=>{const s=goalSaved(g),p=g.target?Math.min(100,s/g.target*100):0;return`<div style="margin-bottom:12px" data-act="goalEdit" data-id="${esc(g.id)}"><div class="kv"><b style="color:var(--ink)">${esc(g.name)}</b><span class="num">${Math.round(p)}%</span></div><div class="bar" style="--c:${esc(g.color)};margin:6px 0 4px"><i style="width:${p}%"></i></div><div class="tiny muted num">${fmt(s,g.currency)} из ${fmt(g.target,g.currency)}</div></div>`}).join('')}</div>`:''}
- ${debts.length?`<div class="panel"><div class="sech"><h2>Долги</h2><a href="#debts" class="small muted">Все</a></div>${debts.slice(0,4).map(d=>`<div class="kv" style="padding:6px 0"><span>${esc(d.person)} · ${d.kind==='lent'?'мне должны':'я должен'}</span><b class="num ${d.kind==='lent'?'inc':''}">${fmt(debtLeft(d),d.currency)}</b></div>`).join('')}</div>`:''}</div></section>`}
+ ${debts.length?`<div class="panel"><div class="sech"><h2>Долги</h2><a href="#debts" class="small muted">Все</a></div>${debts.slice(0,4).map(d=>`<div class="kv" style="padding:6px 0"><span>${esc(d.person)} · ${d.kind==='lent'?'мне должны':'я должен'}</span><b class="num ${d.kind==='lent'?'inc':''}">${fmt(debtLeft(d),d.currency)}</b></div>`).join('')}</div>`:''}</div></section></div>`}
 const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const n1=n%10;return n>10&&n<20?c:n1>1&&n1<5?b:n1===1?a:c};
 
 /* операции */
