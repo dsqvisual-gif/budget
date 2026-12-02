@@ -40,6 +40,15 @@
           "backgroundColor": "#131313"
         }
       ]
-    ]
+    ],
+    "owner": "goguapps-team",
+    "extra": {
+      "eas": {
+        "projectId": "63882c1d-15ec-437e-858c-6a6902f327dd"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }
