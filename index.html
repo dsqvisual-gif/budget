@@ -84,7 +84,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 120px;max-width:1200px;width:100%}
 .btn.danger{color:var(--bad)}
 .btn.wide{width:100%}
 .iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:11px;border:0;background:transparent;cursor:pointer;color:var(--mute);flex:none}
-.iconbtn:hover{background:var(--soft);color:var(--ink)}
+.iconbtn:hover{background:var(--soft);color:var(--ink)}.iconbtn.del:hover{color:var(--bad)}
 .mnav{display:flex;align-items:center;gap:2px;background:var(--panel);border-radius:13px;box-shadow:var(--sh);padding:2px}
 .mnav span{min-width:150px;text-align:center;font-weight:600}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
@@ -637,10 +637,10 @@ function vOverview(){const r=mRange(UI.y,UI.m),st=stats(r),bal=balances(),tot=to
  <div class="panel fig"><div class="lbl">Доходы за месяц</div><div class="v num inc">${fmt(st.inc,B())}</div></div>
  <div class="panel fig"><div class="lbl">Расходы за месяц</div><div class="v num">${fmt(st.exp,B())}</div>${lim?`<div class="bar ${st.exp>lim?'over':''}" style="--c:var(--ink)"><i style="width:${Math.min(100,st.exp/lim*100)}%"></i></div><div class="tiny muted num" style="margin-top:4px">из лимитов ${fmt(lim,B())}</div>`:''}</div>
  <div class="panel fig"><div class="lbl">Итог месяца</div><div class="v num ${st.net>=0?'inc':'exp'}">${fmt(st.net,B(),1)}</div></div></div>
- <section class="sec"><div class="sech"><h2>Счета</h2><span class="tiny muted hint">${ic('drag',16)}Перетащите счёт на категорию — расход или доход, на другой счёт — перевод</span></div>
+ <section class="sec"><div class="sech"><h2>Счета</h2><a class="btn sm" href="#wallets">${ic('edit',16)}Настроить</a><span class="tiny muted hint" style="flex-basis:100%">${ic('drag',16)}Перетащите счёт на категорию — расход или доход, на другой счёт — перевод</span></div>
  <div class="wrow">${ws.map(w=>walCard(w,bal[w.id])).join('')}<button class="wal add" data-act="walNew">${ic('plus')} Счёт</button></div></section>
- <section class="sec"><div class="sech"><h2>Доходы</h2></div><div class="cgrid">${S.categories.filter(c=>c.kind==='income').map(c=>catTile(c,inc[c.id]?.v||0)).join('')}</div></section>
- <section class="sec"><div class="sech"><h2>Расходы</h2>${ex._?`<span class="small muted num">без категории: ${fmt(ex._.v,B())}</span>`:''}</div><div class="cgrid">${S.categories.filter(c=>c.kind==='expense').map(c=>catTile(c,ex[c.id]?.v||0)).join('')}<button class="cat add" data-act="catNew" data-kind="expense">${ic('plus')} Категория</button></div></section>
+ <section class="sec"><div class="sech"><h2>Доходы</h2><button class="btn sm" data-act="catManage" data-v="income">${ic('edit',16)}Настроить</button></div><div class="cgrid">${S.categories.filter(c=>c.kind==='income').map(c=>catTile(c,inc[c.id]?.v||0)).join('')}<button class="cat add" data-act="catNew" data-kind="income">${ic('plus')} Категория</button></div></section>
+ <section class="sec"><div class="sech"><h2>Расходы</h2><div class="topr">${ex._?`<span class="small muted num">без категории: ${fmt(ex._.v,B())}</span>`:''}<button class="btn sm" data-act="catManage" data-v="expense">${ic('edit',16)}Настроить</button></div></div><div class="cgrid">${S.categories.filter(c=>c.kind==='expense').map(c=>catTile(c,ex[c.id]?.v||0)).join('')}<button class="cat add" data-act="catNew" data-kind="expense">${ic('plus')} Категория</button></div></section>
  <section class="sec cols"><div class="panel"><div class="sech"><h2>Последние операции</h2><a href="#ops" class="small muted">Все операции</a></div>${recent.length?recent.map(txRow).join(''):emptyBox('Операций пока нет','Добавьте первую через кнопку «Операция» или перетащите счёт на категорию.')}</div>
  <div class="stack">${goals.length?`<div class="panel"><div class="sech"><h2>Цели</h2><a href="#goals" class="small muted">Все</a></div>${goals.map(g=>{const s=goalSaved(g),p=g.target?Math.min(100,s/g.target*100):0;return`<div style="margin-bottom:12px" data-act="goalEdit" data-id="${esc(g.id)}"><div class="kv"><b style="color:var(--ink)">${esc(g.name)}</b><span class="num">${Math.round(p)}%</span></div><div class="bar" style="--c:${esc(g.color)};margin:6px 0 4px"><i style="width:${p}%"></i></div><div class="tiny muted num">${fmt(s,g.currency)} из ${fmt(g.target,g.currency)}</div></div>`}).join('')}</div>`:''}
  ${debts.length?`<div class="panel"><div class="sech"><h2>Долги</h2><a href="#debts" class="small muted">Все</a></div>${debts.slice(0,4).map(d=>`<div class="kv" style="padding:6px 0"><span>${esc(d.person)} · ${d.kind==='lent'?'мне должны':'я должен'}</span><b class="num ${d.kind==='lent'?'inc':''}">${fmt(debtLeft(d),d.currency)}</b></div>`).join('')}</div>`:''}</div></section>`}
@@ -668,7 +668,7 @@ function vWallets(){const bal=balances(),act=activeW(),arc=S.wallets.filter(w=>w
   return`<div class="card" style="--c:${esc(w.color)}"><div class="hd"><span class="ic">${ic(WTYPES[w.type]?.[1]||'card')}</span><div class="t"><b>${esc(w.name)}</b><span class="tiny muted">${WTYPES[w.type]?.[0]||''} · ${esc(w.currency)}${w.excluded?' · не в общем итоге':''}</span></div><button class="iconbtn" data-act="walEdit" data-id="${esc(w.id)}" aria-label="Изменить">${ic('edit')}</button></div>
   <div class="big num">${fmt(bal[w.id],w.currency)}</div>${w.currency!==B()?`<div class="tiny muted num" style="margin-top:-8px">≈ ${fmt(conv(bal[w.id],w.currency,B()),B())}</div>`:''}
   <div class="kv"><span>Поступления за ${MONTHS[UI.m].toLowerCase()}</span><span class="num inc">${fmt(i,w.currency,1)}</span></div><div class="kv"><span>Списания</span><span class="num">${fmt(-o,w.currency)}</span></div>
-  <div class="acts">${w.archived?`<button class="btn sm" data-act="walUnarc" data-id="${esc(w.id)}">Вернуть из архива</button>`:`<button class="btn sm" data-act="txNew" data-type="transfer" data-wallet="${esc(w.id)}">${ic('swap',18)}Перевести</button><button class="btn sm" data-act="walOps" data-id="${esc(w.id)}">Операции</button>`}</div></div>`};
+  <div class="acts">${w.archived?`<button class="btn sm" data-act="walUnarc" data-id="${esc(w.id)}">Вернуть из архива</button><button class="btn sm danger" data-act="walRemoveId" data-id="${esc(w.id)}">${ic('trash',16)}Удалить</button>`:`<button class="btn sm" data-act="txNew" data-type="transfer" data-wallet="${esc(w.id)}">${ic('swap',18)}Перевести</button><button class="btn sm" data-act="walOps" data-id="${esc(w.id)}">Операции</button>`}</div></div>`};
  return top('Счета',`<button class="btn" data-act="txNew" data-type="transfer">${ic('swap')}Перевод</button><button class="btn pri" data-act="walNew">${ic('plus')}Счёт</button>`)+
  `<div class="panel" style="display:flex;flex-wrap:wrap;gap:10px 30px;align-items:baseline;margin-bottom:16px"><div class="fig"><div class="lbl">Итого в ${esc(B())}</div><div class="v num">${fmt(totalBal(bal),B())}</div></div>${Object.keys(byCur).length>1?Object.entries(byCur).map(([c,v])=>`<div><div class="tiny muted">${esc(CURN[c]||c)}</div><b class="num">${fmt(v,c)}</b></div>`).join(''):''}</div>
  ${act.length?`<div class="grid2">${act.map(card).join('')}</div>`:`<div class="panel">${emptyBox('Счетов нет','Добавьте карту, наличные или вклад.',`<button class="btn pri" data-act="walNew">Добавить счёт</button>`)}</div>`}
@@ -677,7 +677,7 @@ function vWallets(){const bal=balances(),act=activeW(),arc=S.wallets.filter(w=>w
 /* категории */
 function vCats(){const k=UI.ctab;const r=mRange(UI.y,UI.m),sp=byCat(r,k);
  return top('Категории',`<div class="seg"><button data-act="ctab" data-v="expense" class="${k==='expense'?'on':''}">Расходы</button><button data-act="ctab" data-v="income" class="${k==='income'?'on':''}">Доходы</button></div>`)+
- `<div class="panel">${S.categories.filter(c=>c.kind===k).map(c=>{const v=sp[c.id]?.v||0,over=c.limit&&v>c.limit;return`<div class="lrow ${over?'over':''}" data-act="catEdit" data-id="${esc(c.id)}" style="--c:${esc(c.color)}"><span class="ic">${ic(c.icon)}</span><div class="t"><b>${esc(c.name)}</b><div class="tiny muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.subs.length?c.subs.map(s=>esc(s.name)).join(' · '):'нет подкатегорий'}</div>${c.limit?`<div class="bar" style="margin-top:6px;max-width:320px"><i style="width:${Math.min(100,v/c.limit*100)}%"></i></div>`:''}</div><div style="text-align:right"><div class="num" style="font-weight:700">${fmt(v,B())}</div><div class="tiny muted num lim">${c.limit?'лимит '+fmt(c.limit,B()):k==='expense'?'без лимита':''}</div></div></div>`}).join('')}
+ `<div class="panel">${S.categories.filter(c=>c.kind===k).map(c=>{const v=sp[c.id]?.v||0,over=c.limit&&v>c.limit;return`<div class="lrow ${over?'over':''}" data-act="catEdit" data-id="${esc(c.id)}" style="--c:${esc(c.color)}"><span class="ic">${ic(c.icon)}</span><div class="t"><b>${esc(c.name)}</b><div class="tiny muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.subs.length?c.subs.map(s=>esc(s.name)).join(' · '):'нет подкатегорий'}</div>${c.limit?`<div class="bar" style="margin-top:6px;max-width:320px"><i style="width:${Math.min(100,v/c.limit*100)}%"></i></div>`:''}</div><div style="text-align:right"><div class="num" style="font-weight:700">${fmt(v,B())}</div><div class="tiny muted num lim">${c.limit?'лимит '+fmt(c.limit,B()):k==='expense'?'без лимита':''}</div></div><button class="iconbtn" data-act="catEdit" data-id="${esc(c.id)}" aria-label="Изменить ${esc(c.name)}">${ic('edit')}</button><button class="iconbtn del" data-act="catDel" data-id="${esc(c.id)}" aria-label="Удалить ${esc(c.name)}">${ic('trash')}</button></div>`}).join('')||emptyBox('Категорий нет','Добавьте первую категорию кнопкой ниже.')}
  <button class="btn wide" style="margin-top:12px" data-act="catNew" data-kind="${k}">${ic('plus')}Новая категория</button></div><p class="small muted">Траты за ${MONTHS[UI.m].toLowerCase()} ${UI.y}. Лимиты задаются на месяц в основной валюте (${esc(B())}).</p>`}
 
 /* цели */
@@ -831,7 +831,7 @@ function openWallet(id){const w=id?W(id):null;const bal=w?balances()[w.id]:0;con
  ${w?'<span class="tiny muted" style="margin-top:-10px">Если баланс не сходится с банком — впишите реальный, приложение скорректирует его без лишних операций.</span>':''}
  <div class="fld"><span class="lab">Цвет</span><div class="swatches">${COLORS.map(c=>`<button type="button" class="sw ${MCTX.st.color===c?'on':''}" data-act="pick" data-k="color" data-v="${c}" style="--c:${c}" aria-label="Цвет ${c}"></button>`).join('')}</div></div>
  <label class="check"><input type="checkbox" id="wEx" ${w?.excluded?'checked':''}> Не учитывать в общем балансе</label><div class="err" id="fErr"></div></div>
- <div class="ft">${w?`<button class="btn danger" data-act="walDel">${w.archived?'Удалить':'В архив'}</button>`:''}<button class="btn pri" data-act="walSave">Сохранить</button></div>`)}
+ <div class="ft">${w?`<button class="btn danger" data-act="walRemove">${ic('trash',18)}Удалить</button>${w.archived?'':`<button class="btn" data-act="walDel">В архив</button>`}`:''}<button class="btn pri" data-act="walSave">Сохранить</button></div>`)}
 
 /* ---------- категория ---------- */
 function openCatEdit(id,kind){const c=id?Cat(id):null;MCTX={id,st:{icon:c?.icon||'dots',color:c?.color||COLORS[1],kind:c?.kind||kind||'expense'}};
@@ -851,7 +851,7 @@ function openCatDetail(id){const c=Cat(id);if(!c)return;const r=mRange(UI.y,UI.m
  <div><div class="lab" style="margin-bottom:6px">По месяцам${c.limit?' · красным — месяцы с перерасходом':''}</div><div class="dyn" style="grid-template-columns:repeat(6,minmax(0,1fr));height:140px;margin-top:0">${months.map(x=>`<div class="col" title="${fmt(x.v,B())}"><div class="bars"><i style="width:min(26px,60%);height:${x.v/mx*100}%;background:${c.limit&&x.v>c.limit?'var(--bad)':esc(c.color)}"></i></div><span>${MSHORT[x.m]}</span></div>`).join('')}</div></div>
  ${Object.keys(subs).length>1||(c.subs.length&&list.length)?`<div><div class="lab" style="margin-bottom:6px">Подкатегории</div>${Object.entries(subs).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="kv" style="padding:5px 0"><span>${esc(Sub(c,k)?.name||'Без подкатегории')} · ${Math.round(x/v*100)}%</span><b class="num">${fmt(x,B())}</b></div>`).join('')}</div>`:''}
  <div><div class="lab">Операции</div>${list.length?list.slice(0,30).map(txRow).join(''):'<p class="muted small">В этом месяце операций нет.</p>'}</div></div>
- <div class="ft"><button class="btn" data-act="catEdit" data-id="${esc(c.id)}">${ic('edit',18)}Изменить</button><button class="btn pri" data-act="txNew" data-type="${c.kind}" data-cat="${esc(c.id)}">${ic('plus',18)}${c.kind==='expense'?'Расход':'Доход'}</button></div>`,'wide')}
+ <div class="ft"><button class="btn danger" data-act="catDel" data-id="${esc(c.id)}" aria-label="Удалить категорию">${ic('trash',18)}</button><button class="btn" data-act="catEdit" data-id="${esc(c.id)}">${ic('edit',18)}Изменить</button><button class="btn pri" data-act="txNew" data-type="${c.kind}" data-cat="${esc(c.id)}">${ic('plus',18)}${c.kind==='expense'?'Расход':'Доход'}</button></div>`,'wide')}
 
 /* ---------- цели ---------- */
 function openGoal(id){const g=id?S.goals.find(x=>x.id===id):null;MCTX={id,st:{color:g?.color||COLORS[5],src:g?.wallet?'wallet':'manual'}};
@@ -952,12 +952,15 @@ const ACT={
   snapshot();const id=MCTX.id;if(id){const w=W(id);w.name=name;w.type=MCTX.st.type;w.color=MCTX.st.color;w.excluded=$('#wEx').checked;if(!$('#wCur').disabled)w.currency=$('#wCur').value;w.initial=(+w.initial||0)+(nb-MCTX.bal)}
   else S.wallets.push({id:uid(),name,type:MCTX.st.type,currency:$('#wCur').value,initial:nb||0,color:MCTX.st.color,excluded:$('#wEx').checked});
   if(!S.settings.curs.includes($('#wCur').value))S.settings.curs.push($('#wCur').value);closeM();commit();toast(id?'Счёт сохранён':'Счёт добавлен',true)},
- walDel:async()=>{const w=W(MCTX.id);if(!w.archived){snapshot();w.archived=true;closeM();commit();toast('Счёт перенесён в архив',true);return}
+ walRemoveId:async el=>{MCTX={id:el.dataset.id};await ACT.walRemove()},
+ walRemove:async()=>{await ACT.walDel(true)},
+ walDel:async force=>{const w=W(MCTX.id);if(!w.archived&&force!==true){snapshot();w.archived=true;closeM();commit();toast('Счёт перенесён в архив',true);return}
   const n=S.txs.filter(t=>t.wallet===w.id||t.to===w.id).length;if(!await confirmDel('Удалить счёт навсегда?',n?`Вместе со счётом удалятся ${n} ${plural(n,'операция','операции','операций')} по нему.`:'Операций по счёту нет.'))return;
   snapshot();S.txs.filter(t=>t.wallet===w.id||t.to===w.id).forEach(t=>removeTx(t.id));S.wallets=S.wallets.filter(x=>x.id!==w.id);S.goals.forEach(g=>{if(g.wallet===w.id)g.wallet=null});closeM();commit();toast('Счёт удалён',true)},
  catOpen:el=>openCatDetail(el.dataset.id),
  catEdit:el=>openCatEdit(el.dataset.id),catNew:el=>openCatEdit(null,el.dataset.kind),
  ctab:el=>{UI.ctab=el.dataset.v;render()},
+ catManage:el=>{UI.ctab=el.dataset.v;location.hash='cats'},
  subAdd:()=>{$('#subs').insertAdjacentHTML('beforeend',subRow('new','')); $('#subs').lastElementChild.querySelector('input').focus()},
  subDel:el=>el.closest('.subrow').remove(),
  catSave:()=>{const name=val('cName');if(!name)return err('Введите название');const lim=calc(val('cLim'));if(isNaN(lim)||lim<0)return err('Проверьте лимит');
@@ -965,7 +968,7 @@ const ACT={
   snapshot();let c=MCTX.id&&Cat(MCTX.id);if(!c){c={id:uid(),kind:MCTX.st.kind,subs:[]};S.categories.push(c)}
   const keep=new Set(subs.map(s=>s.id));S.txs.forEach(t=>{if(t.cat===c.id&&t.sub&&!keep.has(t.sub))t.sub=null});
   Object.assign(c,{name,icon:MCTX.st.icon,color:MCTX.st.color,limit:c.kind==='expense'?lim||0:0,subs});closeM();commit();toast('Категория сохранена',true)},
- catDel:async()=>{const c=Cat(MCTX.id);const n=S.txs.filter(t=>t.cat===c.id).length;if(!await confirmDel(`Удалить «${c.name}»?`,n?`${n} ${plural(n,'операция останется','операции останутся','операций останутся')} без категории.`:'Операций в этой категории нет.'))return;
+ catDel:async el=>{const c=Cat(el?.dataset?.id||MCTX?.id);if(!c)return;const n=S.txs.filter(t=>t.cat===c.id).length;if(!await confirmDel(`Удалить «${c.name}»?`,n?`${n} ${plural(n,'операция останется','операции останутся','операций останутся')} без категории.`:'Операций в этой категории нет.'))return;
   snapshot();S.txs.forEach(t=>{if(t.cat===c.id){t.cat=null;t.sub=null}});S.categories=S.categories.filter(x=>x.id!==c.id);closeM();commit();toast('Категория удалена',true)},
  goalNew:()=>openGoal(),goalEdit:el=>openGoal(el.dataset.id),
  gSrc:el=>{MCTX.st.src=el.dataset.v;el.parentNode.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');$('#gManual').hidden=el.dataset.v==='wallet';$('#gWal').hidden=el.dataset.v==='manual';gCalc()},
