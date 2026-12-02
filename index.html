@@ -867,19 +867,31 @@ function vPlans(){const act=S.plans.filter(p=>!p.closed),cl=S.plans.filter(p=>p.
  <div class="panel fig"><div class="lbl">Ближайший платёж</div><div class="v num" style="font-size:20px">${nx?dShortNoY(nx.n.due):'—'}</div>${nx?`<div class="tiny muted">${esc(nx.p.name)} · ${fmt(nx.n.amount,nx.p.currency)}</div>`:''}</div><div class="panel fig"><div class="lbl">Просрочено</div><div class="v num ${late?'exp':'inc'}">${late?late+' '+plural(late,'платёж','платежа','платежей'):'нет'}</div></div></div>`+
  (act.length?`<div class="grid2">${act.map(card).join('')}</div>`:`<div class="panel">${emptyBox('Рассрочек пока нет','Добавьте рассрочку или кредит: сумму, срок и дату платежа. Приложение построит график и покажет, какие месяцы оплачены, а какие нет.',`<button class="btn pri" data-act="planNew">Добавить рассрочку</button>`)}</div>`)+
  (cl.length?`<section class="sec"><div class="sech"><h2>Погашенные</h2></div><div class="grid2">${cl.map(card).join('')}</div></section>`:'')}
-function openPlan(id){const p=id?S.plans.find(x=>x.id===id):null;const ws=activeW();if(!ws.length){toast('Сначала добавьте счёт');return openWallet()}
- MCTX={id,manual:!!p};const st=p?.start||iso(new Date(now0.getFullYear(),now0.getMonth()+1,Math.min(now0.getDate(),28)));
- modal(`${sh(p?'Рассрочка':'Новая рассрочка')}<div class="body"><div class="fld"><label for="pName">Что куплено и где</label><input class="inp" id="pName" value="${esc(p?.name||'')}" placeholder="Например: iPhone · Kaspi Red" maxlength="60" autofocus></div>
- <div class="two"><div class="fld"><label for="pTotal">Сумма рассрочки</label><input class="inp num" id="pTotal" inputmode="decimal" value="${p?.total||''}" data-in="pcalc" placeholder="0"></div><div class="fld"><label for="pMonths">Срок, месяцев</label><input class="inp num" id="pMonths" inputmode="numeric" value="${p?.months||12}" data-in="pcalc"></div></div>
- <div class="two"><div class="fld"><label for="pMonthly">Ежемесячный платёж</label><input class="inp num" id="pMonthly" inputmode="decimal" value="${p?.monthly||''}" data-in="pman" placeholder="Посчитается сам"></div><div class="fld"><label for="pStart">Дата первого платежа</label><input type="date" class="inp" id="pStart" value="${esc(st)}" data-ch="pcalc"></div></div>
- <div class="two"><div class="fld"><label for="pWallet">Платить со счёта</label><select id="pWallet" data-ch="pcalc">${ws.map(w=>`<option value="${esc(w.id)}" ${p?.wallet===w.id?'selected':''}>${esc(w.name)} · ${esc(w.currency)}</option>`).join('')}</select></div>
- <div class="fld"><label for="pPaid">Уже оплачено платежей</label><input class="inp num" id="pPaid" inputmode="numeric" value="${p?p.payments.length:0}" ${p?'disabled':''}></div></div>
- ${p?'':'<span class="tiny muted" style="margin-top:-8px">Если рассрочка началась раньше, укажите, сколько платежей уже внесено, — они отметятся оплаченными без списания со счёта.</span>'}
+function openPlan(id,mode){const p=id?S.plans.find(x=>x.id===id):null;const ws=activeW();if(!ws.length){toast('Сначала добавьте счёт');return openWallet()}
+ mode=p?'new':(mode||(MCTX&&MCTX.pmode)||'run');const keep=MCTX&&MCTX.pmode&&!p?{name:val('pName'),wallet:$('#pWallet')?.value}:{};
+ MCTX={id,manual:!!p,pmode:mode};const st=p?.start||iso(new Date(now0.getFullYear(),now0.getMonth()+1,Math.min(now0.getDate(),28)));
+ const nm=keep.name??p?.name??'';const wsel=keep.wallet||p?.wallet;
+ const chips=['Kaspi Red','Kaspi Рассрочка','Kaspi Кредит на покупки','Halyk','Home Credit'];
+ const run=mode==='run';
+ modal(`${sh(p?'Рассрочка':'Новая рассрочка')}<div class="body">${p?'':`<div class="seg full"><button type="button" data-act="pMode" data-v="run" class="${run?'on':''}">Уже плачу</button><button type="button" data-act="pMode" data-v="new" class="${run?'':'on'}">Новая покупка</button></div>
+ ${run?'<div class="note">Откройте Kaspi.kz → «Мой Банк» → нужная рассрочка и перепишите оттуда ежемесячный платёж, дату следующего платежа и сколько платежей осталось.</div>':''}`}
+ <div class="fld"><label for="pName">Что куплено и где</label><input class="inp" id="pName" value="${esc(nm)}" placeholder="Например: iPhone · Kaspi Red" maxlength="60" autofocus>${p?'':`<div class="chips">${chips.map(c=>`<button type="button" class="chip" data-act="pChip" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}</div>
+ ${run?`<div class="two"><div class="fld"><label for="rMonthly">Ежемесячный платёж</label><input class="inp num" id="rMonthly" inputmode="decimal" data-in="pcalc" placeholder="0"></div><div class="fld"><label for="rNext">Дата следующего платежа</label><input type="date" class="inp" id="rNext" value="${esc(st)}" data-ch="pcalc"></div></div>
+ <div class="two"><div class="fld"><label for="rLeft">Осталось платежей</label><input class="inp num" id="rLeft" inputmode="numeric" data-in="pcalc" placeholder="Например, 9"></div><div class="fld"><label for="rAll">Всего платежей <span class="tiny">(необязательно)</span></label><input class="inp num" id="rAll" inputmode="numeric" data-in="pcalc" placeholder="Например, 12"></div></div>
+ <div class="fld"><label for="rLeftSum">Остаток долга <span class="tiny">(необязательно — если отличается от платёж × количество)</span></label><input class="inp num" id="rLeftSum" inputmode="decimal" data-in="pcalc" placeholder="Посчитается сам"></div>`
+ :`<div class="two"><div class="fld"><label for="pTotal">Сумма покупки</label><input class="inp num" id="pTotal" inputmode="decimal" value="${p?.total||''}" data-in="pcalc" placeholder="0"></div><div class="fld"><label for="pMonths">Срок, месяцев</label><input class="inp num" id="pMonths" inputmode="numeric" value="${p?.months||12}" data-in="pcalc"><div class="chips">${[3,6,12,24].map(n=>`<button type="button" class="chip" data-act="pTerm" data-v="${n}">${n}</button>`).join('')}</div></div></div>
+ ${p?'':`<div class="fld"><label for="pRate">Ставка, % годовых <span class="tiny">(0 — рассрочка без переплаты)</span></label><input class="inp num" id="pRate" inputmode="decimal" value="0" data-in="pcalc"></div>`}
+ <div class="two"><div class="fld"><label for="pMonthly">Ежемесячный платёж</label><input class="inp num" id="pMonthly" inputmode="decimal" value="${p?.monthly||''}" data-in="pman" placeholder="Посчитается сам"></div><div class="fld"><label for="pStart">Дата первого платежа</label><input type="date" class="inp" id="pStart" value="${esc(st)}" data-ch="pcalc"></div></div>`}
+ <div class="fld"><label for="pWallet">Платить со счёта</label><select id="pWallet" data-ch="pcalc">${ws.map(w=>`<option value="${esc(w.id)}" ${wsel===w.id?'selected':''}>${esc(w.name)} · ${esc(w.currency)}</option>`).join('')}</select></div>
  <div class="note" id="pCalc"></div><div class="err" id="fErr"></div></div>
  <div class="ft">${p?`<button class="btn danger" data-act="planDel">${ic('trash',18)}Удалить</button>`:''}<button class="btn pri" data-act="planSave">Сохранить</button></div>`);pCalc()}
-function pCalc(){const el=$('#pCalc');if(!el)return;const t=calc(val('pTotal')),m=parseInt(val('pMonths'))||0,w=W($('#pWallet').value);
- if(!MCTX.manual&&t>0&&m>0)$('#pMonthly').value=Math.ceil(t/m);const mo=calc(val('pMonthly'));const cur=w?.currency||B();
- el.innerHTML=t>0&&m>0&&mo>0?`${m} ${plural(m,'платёж','платежа','платежей')} по <b class="num">${fmt(mo,cur)}</b>, ${m>1?'последний '+dShort(addMonths(val('pStart')||today(),m-1)):'в '+dShort(val('pStart')||today())}`+(Math.abs(mo*m-t)>1&&mo*(m-1)<t?` · последний платёж ${fmt(t-mo*(m-1),cur)}`:''):'Укажите сумму и срок — посчитаем ежемесячный платёж и график.'}
+function annuity(P,n,rate){const r=rate/1200;return r>0?P*r/(1-Math.pow(1+r,-n)):P/n}
+function pCalc(){const el=$('#pCalc');if(!el)return;const w=W($('#pWallet').value),cur=w?.currency||B();
+ if(MCTX.pmode==='run'&&!MCTX.id){const mo=calc(val('rMonthly')),left=parseInt(val('rLeft'))||0,all=Math.max(left,parseInt(val('rAll'))||0),ls=calc(val('rLeftSum'))||mo*left,nx=val('rNext')||today();
+  el.innerHTML=mo>0&&left>0?`Осталось ${left} ${plural(left,'платёж','платежа','платежей')} по <b class="num">${fmt(mo,cur)}</b> · остаток <b class="num">${fmt(ls,cur)}</b> · последний ${dShort(addMonths(nx,left-1))}${all>left?` · ${all-left} уже оплачено`:''}`:'Введите ежемесячный платёж и сколько платежей осталось.';return}
+ const t=calc(val('pTotal')),m=parseInt(val('pMonths'))||0,rate=calc($('#pRate')?.value||'0')||0;
+ if(!MCTX.manual&&t>0&&m>0)$('#pMonthly').value=Math.ceil(annuity(t,m,rate));const mo=calc(val('pMonthly'));const over=rate>0&&mo>0?mo*m-t:0;
+ el.innerHTML=t>0&&m>0&&mo>0?`${m} ${plural(m,'платёж','платежа','платежей')} по <b class="num">${fmt(mo,cur)}</b>, ${m>1?'последний '+dShort(addMonths(val('pStart')||today(),m-1)):'в '+dShort(val('pStart')||today())}${over>0?` · переплата <b class="num">${fmt(over,cur)}</b>, всего ${fmt(mo*m,cur)}`:''}`:'Укажите сумму и срок — посчитаем ежемесячный платёж и график.'}
 function openPlanPay(id,n){const p=S.plans.find(x=>x.id===id);if(!p)return;const x=schedule(p)[n];if(!x)return;MCTX={id,n};const ws=activeW().filter(w=>w.currency===p.currency);
  modal(`${sh('Оплата рассрочки')}<div class="body"><div class="small muted">${esc(p.name)} · платёж ${n+1} из ${p.months} · срок ${dShort(x.due)}</div><div class="amt"><input id="mAmt" inputmode="decimal" value="${x.amount}" aria-label="Сумма" autofocus><span>${esc(sym(p.currency))}</span></div>
  <div class="fld"><label for="mW">Списать со счёта</label><select id="mW">${ws.map(w=>`<option value="${esc(w.id)}" ${w.id===p.wallet?'selected':''}>${esc(w.name)}</option>`).join('')}<option value="">Не списывать (оплачено раньше или с другого места)</option></select></div>
@@ -1114,12 +1126,20 @@ const ACT={
  planPaySave:()=>{const p=S.plans.find(x=>x.id===MCTX.id),n=MCTX.n,a=calc(val('mAmt'));if(!(a>0))return err('Введите сумму');const w=W($('#mW').value),date=val('mD')||today();
   snapshot();const pay={n,date,amount:a,txId:null};if(w){let cat=Cat(p.cat)?p.cat:planCat();p.cat=cat;const t={id:uid(),ts:Date.now(),type:'expense',date,amount:a,wallet:w.id,cat,sub:null,note:`${p.name} · платёж ${n+1}/${p.months}`,inst:p.id,base:conv(a,w.currency,B())};S.txs.push(t);pay.txId=t.id}
   p.payments=p.payments.filter(x=>x.n!==n);p.payments.push(pay);const done=p.payments.length>=p.months;p.closed=done;closeM();commit();toast(done?'Рассрочка полностью погашена!':`Платёж ${n+1} оплачен`,true)},
- planSave:()=>{const name=val('pName');if(!name)return err('Укажите, что куплено');const total=calc(val('pTotal')),months=parseInt(val('pMonths'))||0;let monthly=calc(val('pMonthly'));
-  if(!(months>0&&months<=360))return err('Срок — от 1 до 360 месяцев');if(!(total>0)&&!(monthly>0))return err('Укажите сумму или ежемесячный платёж');if(!(monthly>0))monthly=Math.ceil(total/months);
-  const w=W($('#pWallet').value);snapshot();let p=MCTX.id&&S.plans.find(x=>x.id===MCTX.id);const isNew=!p;
-  if(!p){p={id:uid(),payments:[],closed:false,cat:planCat()};S.plans.push(p)}
-  Object.assign(p,{name,months,monthly,total:total>0?total:monthly*months,start:val('pStart')||today(),wallet:w?.id||null,currency:w?.currency||p.currency||B()});
-  if(isNew){const k=Math.min(months,parseInt(val('pPaid'))||0);for(let i=0;i<k;i++)p.payments.push({n:i,date:addMonths(p.start,i),amount:i<months-1?monthly:p.total-monthly*(months-1),txId:null})}
+ pMode:el=>openPlan(null,el.dataset.v),
+ pChip:el=>{const i=$('#pName');const v=i.value.trim();i.value=v&&!v.includes(el.dataset.v)?v+' · '+el.dataset.v:(v||el.dataset.v);i.focus()},
+ pTerm:el=>{$('#pMonths').value=el.dataset.v;pCalc()},
+ planSave:()=>{const name=val('pName');if(!name)return err('Укажите, что куплено');const w=W($('#pWallet').value);
+  let p=MCTX.id&&S.plans.find(x=>x.id===MCTX.id);const isNew=!p;
+  if(isNew&&MCTX.pmode==='run'){const mo=calc(val('rMonthly')),left=parseInt(val('rLeft'))||0;if(!(mo>0))return err('Укажите ежемесячный платёж');if(!(left>0&&left<=360))return err('Укажите, сколько платежей осталось');
+   const all=Math.max(left,parseInt(val('rAll'))||0),done=all-left,nx=val('rNext')||today(),ls=calc(val('rLeftSum'))||mo*left;const start=addMonths(nx,-done);
+   snapshot();p={id:uid(),name,months:all,monthly:mo,total:Math.round((mo*done+ls)*100)/100,start,wallet:w?.id||null,currency:w?.currency||B(),payments:[],closed:false,cat:planCat()};
+   for(let i=0;i<done;i++)p.payments.push({n:i,date:addMonths(start,i),amount:mo,txId:null});S.plans.push(p);closeM();commit();toast('Рассрочка добавлена',true);return}
+  const total=calc(val('pTotal')),months=parseInt(val('pMonths'))||0;let monthly=calc(val('pMonthly'));const rate=calc($('#pRate')?.value||'0')||0;
+  if(!(months>0&&months<=360))return err('Срок — от 1 до 360 месяцев');if(!(total>0)&&!(monthly>0))return err('Укажите сумму или ежемесячный платёж');if(!(monthly>0))monthly=Math.ceil(annuity(total,months,rate));
+  snapshot();if(!p){p={id:uid(),payments:[],closed:false,cat:planCat()};S.plans.push(p)}
+  const tot=rate>0?monthly*months:(total>0?total:monthly*months);
+  Object.assign(p,{name,months,monthly,total:tot,start:val('pStart')||today(),wallet:w?.id||null,currency:w?.currency||p.currency||B()});
   p.payments=p.payments.filter(x=>x.n<months);p.closed=p.payments.length>=months;closeM();commit();toast(isNew?'Рассрочка добавлена':'Рассрочка сохранена',true)},
  planDel:async()=>{const p=S.plans.find(x=>x.id===MCTX.id);if(!await confirmDel(`Удалить «${p.name}»?`,'График будет удалён. Уже сделанные платежи останутся в операциях как расходы.'))return;snapshot();S.txs.forEach(t=>{if(t.inst===p.id)delete t.inst});S.plans=S.plans.filter(x=>x.id!==p.id);closeM();commit();toast('Рассрочка удалена',true)},
  goalNew:()=>openGoal(),goalEdit:el=>openGoal(el.dataset.id),
