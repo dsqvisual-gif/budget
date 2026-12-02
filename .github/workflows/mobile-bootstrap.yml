@@ -27,6 +27,8 @@ jobs:
           echo "using before=$B"
           export NPM_CONFIG_BEFORE=$B
           echo "NPM_CONFIG_BEFORE=$B" >> $GITHUB_ENV
+          export NPM_CONFIG_LEGACY_PEER_DEPS=true
+          echo "NPM_CONFIG_LEGACY_PEER_DEPS=true" >> $GITHUB_ENV
           node -e "const p=require('./package.json');for(const k of Object.keys(p.dependencies)){if(/^~\d+\.\d+\.\d+$/.test(p.dependencies[k]))p.dependencies[k]=p.dependencies[k].replace(/\.\d+$/,'.0')}require('fs').writeFileSync('package.json',JSON.stringify(p,null,2))"
           cat package.json
           npm install
@@ -38,6 +40,7 @@ jobs:
           npx expo --version > ../expo-version.txt
           cat package.json
       - name: Copy to mobile/
+        if: always()
         run: |
           cp koi-tmp/package.json koi-tmp/package-lock.json koi-tmp/tsconfig.json mobile/
           cp expo-version.txt mobile/
