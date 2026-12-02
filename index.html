@@ -913,7 +913,7 @@ const ACT={
  emGo:async el=>{if(!CFG)return err('Вход по почте заработает после подключения Firebase');if(!FB.auth)return err('Подключаемся к серверу, попробуйте через пару секунд');
   const e=val('eM'),p=$('#eP').value;if(!/^\S+@\S+\.\S+$/.test(e))return err('Проверьте адрес почты');if(p.length<6)return err('Пароль — минимум 6 символов');
   if(MCTX.mode==='up'&&p!==$('#eP2').value)return err('Пароли не совпадают');const b=$('[data-act=emGo]');b.disabled=true;
-  try{if(MCTX.mode==='up')await FB.auth.createUserWithEmailAndPassword(e,p);else await FB.auth.signInWithEmailAndPassword(e,p);LS.set('budget.lastAuth','email');closeM()}
+  try{const up=MCTX.mode==='up';if(up){const c=await FB.auth.createUserWithEmailAndPassword(e,p);try{await c.user.sendEmailVerification()}catch(_){}}else await FB.auth.signInWithEmailAndPassword(e,p);LS.set('budget.lastAuth','email');closeM();if(up)toast('Аккаунт создан. Мы отправили письмо для подтверждения почты на '+e)}
   catch(x){b.disabled=false;err(AUTH_ERR[x.code]||x.message)}},
  emReset:async()=>{if(!CFG)return err('Вход по почте заработает после подключения Firebase');const e=val('eM');if(!/^\S+@\S+\.\S+$/.test(e))return err('Введите почту, на которую придёт ссылка');
   try{await FB.auth.sendPasswordResetEmail(e);const n=$('#fErr');n.style.color='var(--inc)';n.textContent='Письмо со ссылкой для сброса пароля отправлено на '+e}catch(x){err(AUTH_ERR[x.code]||x.message)}},
