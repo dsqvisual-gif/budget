@@ -75,7 +75,7 @@ export default function TxForm() {
         <View style={{ gap: 6 }}><T v="label">Категория</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {kindCats.map(x => { const on = x.id === cat; return <Pressable key={x.id} onPress={() => { tap(); setCat(on ? null : x.id); setSub(null) }} style={{ width: '23.5%', minHeight: 76, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 2, alignItems: 'center', gap: 4, backgroundColor: on ? x.color + '22' : theme.soft, borderWidth: 1.5, borderColor: on ? x.color : 'transparent' }}>
-              <IcBox name={x.icon} color={x.color} size={32} /><T v="tiny" c={theme.ink} n={2} style={{ textAlign: 'center', fontSize: 12 }}>{x.name}</T></Pressable> })}
+              <IcBox name={x.icon} color={x.color} size={32} /><T v="tiny" c={theme.ink} n={2} style={{ textAlign: 'center', fontSize: 11 }} adjustsFontSizeToFit minimumFontScale={.8}>{x.name}</T></Pressable> })}
           </View></View>
         {ca && ca.subs.length ? <View style={{ gap: 6 }}><T v="label">Подкатегория</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <Chip title="Без подкатегории" on={!sub} onPress={() => setSub(null)} />{ca.subs.map(s => <Chip key={s.id} title={s.name} on={s.id === sub} onPress={() => setSub(s.id)} />)}</View></View> : null}
