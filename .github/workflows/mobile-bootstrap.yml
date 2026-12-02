@@ -1,0 +1,42 @@
+name: Mobile bootstrap
+
+on:
+  push:
+    branches: [main]
+    paths: ['mobile/.bootstrap']
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create Expo app
+        run: |
+          npx --yes create-expo-app@latest koi-tmp --template blank-typescript --no-install
+          cd koi-tmp
+          npm install
+          npx expo install expo-router react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar \
+            @react-native-async-storage/async-storage expo-font expo-splash-screen react-native-svg expo-haptics \
+            @expo-google-fonts/unbounded @expo-google-fonts/onest expo-linear-gradient expo-blur \
+            react-native-web react-dom @expo/metro-runtime
+          npm install firebase
+          npx expo --version > ../expo-version.txt
+          cat package.json
+      - name: Copy to mobile/
+        run: |
+          cp koi-tmp/package.json koi-tmp/package-lock.json koi-tmp/tsconfig.json mobile/
+          cp expo-version.txt mobile/
+          ls koi-tmp
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile
+          git commit -m "Expo: зависимости проекта" || echo "nothing to commit"
+          git push
