@@ -317,7 +317,8 @@ table.rates input{min-height:40px;text-align:right}
  .mlogo{text-align:center;font:800 30px/1 Unbounded,sans-serif;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:10px}
  .mlogo i{width:14px;height:14px;border-radius:50%;background:#D2FF52;display:inline-block}
  .mtag{text-align:center;color:#9a9a9a;margin:2px 0 16px}
- .mfoot{text-align:center;color:#6f6f6f;font-size:12.5px;margin-top:6px}
+ .mfoot{text-align:center;color:#7a7a7a;font-size:12.5px;margin-top:4px;line-height:1.5}.mfoot a{color:#b5b5b5}
+ .mbig{top:30%!important}
  .steps{margin-top:0;border-radius:32px 32px 0 0}.ctab{border-radius:30px}
  .feat2 h2,.ctab h2{font-size:30px}
 }
@@ -358,6 +359,15 @@ table.rates input{min-height:40px;text-align:right}
  .ovw .owal .wal{padding:8px 11px}
  main:has(.ovw){padding-top:12px;padding-bottom:96px}
 }
+.flinks{display:flex;gap:18px;flex-wrap:wrap}.flinks a,.lfoot a{color:#b5b5b5}
+.doc{min-height:100vh;background:var(--bg);color:var(--ink)}
+.dtop{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.doc article{max-width:720px;margin:0 auto;padding:32px 20px 80px;font-size:16.5px;line-height:1.65}
+.doc h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.doc h2{font-size:18px;margin:32px 0 10px}
+.doc p,.doc li{color:color-mix(in srgb,var(--ink) 86%,transparent)}.doc ul{padding-left:20px}.doc li{margin:4px 0}
+.doc .upd{color:var(--mute);font-size:14px;margin-bottom:24px}
+.doc .box{background:var(--panel);border-radius:18px;padding:16px 18px;box-shadow:var(--sh)}
+.doc .switch{display:flex;gap:8px;margin-top:40px;flex-wrap:wrap}
 .tabbar,.hide-d{display:none}
 @media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero .main,.hero .fig:last-child{grid-column:1/-1}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
@@ -630,10 +640,10 @@ const confirmDel=(title,text,label='Удалить')=>ask(title,text,[{l:label,v
 const ROUTES={overview:'Обзор',ops:'Операции',wallets:'Счета',cats:'Категории',goals:'Цели',debts:'Долги',reports:'Отчёты',prefs:'Настройки'};
 const NAVI={overview:'grid',ops:'list',wallets:'card',cats:'tag',goals:'target',debts:'hand',reports:'pie',prefs:'prefs'};
 const route=()=>{const h=location.hash.slice(1);return ROUTES[h]?h:'overview'};
-addEventListener('hashchange',()=>{closeM();render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{closeM();$('#dlg').innerHTML='';document.body.classList.remove('lock');render();scrollTo(0,0)});
 
 /* ---------- отрисовка ---------- */
-function render(){applyTheme();const app=$('#app');
+function render(){applyTheme();const app=$('#app');const hh=location.hash.slice(1);if(hh==='privacy'||hh==='terms'){app.innerHTML=vDoc(hh);document.title=(hh==='privacy'?'Политика конфиденциальности':'Условия использования')+' · KOIIIELEK';return}
  if(MODE==='loading'){app.innerHTML='<div class="loading">Загружаем ваши данные…</div>';return}
  if(!S){app.innerHTML=vLogin();return}
  const r=route();document.title=ROUTES[r]+' · KOIIIELEK';
@@ -772,7 +782,8 @@ function vPrefs(){const s=S.settings;const curs=[...new Set([s.base,...s.curs,..
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="ratesRefresh">Обновить из интернета</button><select class="btn sm" data-ch="addCur" aria-label="Добавить валюту"><option value="">+ валюта</option>${Object.keys(CUR).filter(c=>!curs.includes(c)).map(c=>`<option value="${c}">${c} — ${esc(CURN[c])}</option>`).join('')}</select></div></div>
  <div class="panel"><h2>Данные</h2><div class="stack"><button class="btn wide" data-act="exportCsv">${ic('down')}Экспорт операций в CSV</button><button class="btn wide" data-act="exportJson">${ic('down')}Резервная копия (JSON)</button><label class="btn wide">${ic('up')}Восстановить из копии<input type="file" accept=".json,application/json" data-ch="importJson" hidden></label>
  <button class="btn wide" data-act="loadDemo">Заполнить примером данных</button><button class="btn wide danger" data-act="wipe">${ic('trash')}Удалить все данные</button></div>
- <p class="tiny muted">${S.txs.length} операций · ${S.wallets.length} счетов · ${S.categories.length} категорий</p></div></div>`}
+ <p class="tiny muted">${S.txs.length} операций · ${S.wallets.length} счетов · ${S.categories.length} категорий</p></div>
+ <div class="panel"><h2>Конфиденциальность</h2><div class="stack"><a class="btn wide" href="#privacy">Политика конфиденциальности</a><a class="btn wide" href="#terms">Условия использования</a><button class="btn wide danger" data-act="deleteAccount">${ic('trash')}${MODE==='cloud'?'Удалить аккаунт и все данные':'Удалить все данные с устройства'}</button></div></div></div>`}
 
 /* вход и стартовая страница */
 const SQ1='<svg class="squig s1" viewBox="0 0 260 180" aria-hidden="true"><path d="M16 160C30 70 96 30 140 74s34 90 76 66 26-96 4-120"/><path d="M196 34l26-18 14 30"/></svg>';
@@ -789,18 +800,18 @@ function vLogin(){const hasLocal=!!LS.get('budget.state');const last=LS.get('bud
  <button class="stick" data-act="startTry" aria-label="Начать бесплатно"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="cpath" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs><text><textPath href="#cpath">НАЧАТЬ БЕСПЛАТНО • НАЧАТЬ БЕСПЛАТНО •</textPath></text></svg><svg class="core" viewBox="0 0 60 60" aria-hidden="true"><path d="M10 44c4-22 18-30 26-22s-8 20-2 22 14-12 16-26"/></svg></button></div>
  <div class="hcta"><p>Карты, наличные и вклады в любых валютах. Переводы, лимиты, цели и долги — в одном красивом приложении.</p>${authBtns(false)}</div></section>
  <section class="mob"><div class="mtop"><span>Учёт финансов</span><span>2026</span></div><div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="mbig" aria-hidden="true">#Деньги<br>под<br>контролем</div>
- <div class="mcont"><div class="mlogo"><i></i>KOIIIELEK</div><p class="mtag">Все деньги — на одном экране</p>
+ <div class="mcont">
  <button class="mb light" data-act="google">${GOOGLE}Продолжить с Google${last==='google'?'<span class="badge">Последний вход</span>':''}</button>
  <button class="mb dark" data-act="emailOpen">${ic('mail')}Продолжить с почтой${last==='email'?'<span class="badge">Последний вход</span>':''}</button>
  ${hasLocal?'<button class="mb dark" data-act="startLocal">Продолжить без аккаунта</button>':''}<button class="mb link" data-act="startTry">${hasLocal?'Открыть пример данных':'Попробовать без регистрации'}</button>
- <button class="mb link" style="color:#8a8a8a;min-height:36px;font-size:14px" data-act="scrollTo" data-v="how">Что умеет KOIIIELEK ↓</button></div></section>
+ <div class="mfoot">Продолжая, вы принимаете <a href="#terms">Условия использования</a> и <a href="#privacy">Политику конфиденциальности</a></div></div></section>
  <section class="steps" id="how"><div class="sgrid">
  <div class="scard"><h3>Добавьте<br>счета</h3><p>Карты, наличные и вклады в любой валюте — всё в одном месте</p><span class="pill b">2 535 030 ₸ <i>итог</i></span></div>${ARR}
  <div class="scard"><h3>Перетащите —<br>и готово</h3><p>Счёт на категорию — это расход, счёт на счёт — перевод</p><span class="pill k">Кафе · −4 500 ₸</span></div>${ARR}
  <div class="scard"><h3>Копите<br>на цели</h3><p>Ставьте лимиты и цели — KOIIIELEK подскажет, сколько откладывать</p><span class="pill l">91 429 ₸ / мес</span></div></div></section>
  <section class="feat2" id="feat"><h2>Всё для ваших <em>денег</em></h2><div class="fgrid">${feats.map(([i,t,d])=>`<div class="fi"><div class="fic">${ic(i,24)}</div><b>${t}</b><p>${d}</p></div>`).join('')}</div></section>
  <section class="ctab" id="go"><h2>Начните вести бюджет сегодня</h2><div class="row2"><button class="bl dark" data-act="authOpen">Создать аккаунт</button><button class="bl white" data-act="startTry">Без регистрации</button></div></section>
- <footer class="lfoot"><span class="logo">KOIIIELEK</span><span>© 2026 · Данные принадлежат только вам</span></footer></div>`}
+ <footer class="lfoot"><span class="logo">KOIIIELEK</span><span class="flinks"><a href="#privacy">Политика конфиденциальности</a><a href="#terms">Условия использования</a></span><span>© 2026 KOIIIELEK</span></footer></div>`}
 function notReady(){ask('Вход ещё настраивается','Вход через Google и по почте заработает после подключения Firebase. Пока можно пользоваться без регистрации — данные сохранятся на этом устройстве.',[{l:'Попробовать без регистрации',v:'try',c:'pri'}]).then(v=>{if(v==='try')ACT.startTry()})}
 function openEmail(mode='in',email=''){MCTX={mode};
  modal(`${sh(mode==='up'?'Регистрация':'Вход по почте')}<div class="body"><div class="seg full"><button type="button" data-act="emMode" data-v="in" class="${mode==='in'?'on':''}">Вход</button><button type="button" data-act="emMode" data-v="up" class="${mode==='up'?'on':''}">Регистрация</button></div>
@@ -808,9 +819,38 @@ function openEmail(mode='in',email=''){MCTX={mode};
  <div class="fld"><label for="eM">Почта</label><input class="inp" id="eM" type="email" autocomplete="email" inputmode="email" value="${esc(email)}" placeholder="you@mail.kz" autofocus></div>
  <div class="fld"><label for="eP">Пароль</label><input class="inp" id="eP" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" placeholder="${mode==='up'?'Минимум 6 символов':'Ваш пароль'}"></div>
  ${mode==='up'?'<div class="fld"><label for="eP2">Повторите пароль</label><input class="inp" id="eP2" type="password" autocomplete="new-password"></div>':'<button type="button" class="btn sm" data-act="emReset" style="align-self:flex-start">Забыли пароль?</button>'}
- <div class="err" id="fErr"></div></div><div class="ft"><button class="btn pri" data-act="emGo">${mode==='up'?'Создать аккаунт':'Войти'}</button></div>`);
+ <div class="tiny muted">${mode==='up'?'Создавая аккаунт':'Продолжая'}, вы принимаете <a href="#terms">Условия использования</a> и <a href="#privacy">Политику конфиденциальности</a>.</div><div class="err" id="fErr"></div></div><div class="ft"><button class="btn pri" data-act="emGo">${mode==='up'?'Создать аккаунт':'Войти'}</button></div>`);
  $('#eP')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&mode==='in')ACT.emGo()});$('#eP2')?.addEventListener('keydown',e=>{if(e.key==='Enter')ACT.emGo()})}
 const AUTH_ERR={'auth/invalid-email':'Проверьте адрес почты','auth/user-not-found':'Неверная почта или пароль','auth/wrong-password':'Неверная почта или пароль','auth/invalid-credential':'Неверная почта или пароль','auth/invalid-login-credentials':'Неверная почта или пароль','auth/email-already-in-use':'Аккаунт с этой почтой уже есть — войдите','auth/weak-password':'Пароль слишком простой: минимум 6 символов','auth/too-many-requests':'Слишком много попыток. Попробуйте через несколько минут','auth/operation-not-allowed':'Вход по почте не включён в настройках Firebase','auth/network-request-failed':'Нет соединения с интернетом','auth/missing-password':'Введите пароль'};
+
+/* ---------- политика и условия ---------- */
+const CONTACT_EMAIL='';
+const contactLine=()=>CONTACT_EMAIL?`напишите на <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`:'воспользуйтесь функциями удаления и экспорта в разделе «Настройки» приложения';
+function vDoc(k){const P=k==='privacy';
+ const body=P?`<h1>Политика конфиденциальности и безопасности</h1><div class="upd">Редакция от 2 декабря 2026 года</div>
+ <div class="box">Коротко: мы храним только то, что вы сами вносите в приложение, никому это не продаём и не передаём, не подключаемся к вашим банкам и даём удалить всё одной кнопкой.</div>
+ <h2>1. Общие положения</h2><p>Эта политика объясняет, какие данные собирает веб-приложение KOIIIELEK для учёта личных финансов (далее — «Сервис»), зачем, где они хранятся и как защищены. Политика составлена с учётом Закона Республики Казахстан «О персональных данных и их защите». Пользуясь Сервисом, вы соглашаетесь с этой политикой.</p>
+ <h2>2. Какие данные мы получаем</h2><ul><li><b>Данные аккаунта:</b> адрес электронной почты, а при входе через Google — также имя и фото профиля и внутренний идентификатор пользователя.</li><li><b>Финансовые записи, которые вы вносите сами:</b> счета и их балансы, операции, категории, лимиты, цели, долги, комментарии и настройки.</li><li><b>Технические данные:</b> настройки и сессия входа хранятся в памяти вашего браузера (localStorage).</li></ul>
+ <p>Мы <b>не</b> запрашиваем и не храним номера банковских карт, реквизиты счетов, CVV-коды или пароли от банков. Сервис не подключается к банкам. Пароль от аккаунта обрабатывает Google Firebase, хранится только в зашифрованном (хешированном) виде, и мы его не видим.</p>
+ <h2>3. Зачем мы используем данные</h2><ul><li>чтобы вы могли войти в аккаунт;</li><li>чтобы синхронизировать ваши записи между устройствами;</li><li>чтобы работали функции Сервиса: балансы, отчёты, лимиты, цели;</li><li>чтобы отправить письмо для подтверждения почты или сброса пароля.</li></ul><p>Мы не показываем рекламу, не используем ваши данные для профилирования и не продаём их.</p>
+ <h2>4. Где хранятся данные</h2><p>Если вы вошли в аккаунт, данные хранятся в облачной базе Google Cloud Firestore в дата-центре во Франкфурте (Германия, регион europe-west3), а аккаунты — в Firebase Authentication. Если вы пользуетесь Сервисом без регистрации, данные хранятся только в вашем браузере и никуда не передаются.</p>
+ <p>Обработчики, которые участвуют в работе Сервиса: Google (Firebase — вход и хранение данных; Google Fonts — шрифты), GitHub (хостинг сайта, может хранить технические журналы, например IP-адрес), open.er-api.com (курсы валют — запрос не содержит ваших данных). Передавая данные этим компаниям, мы ограничиваемся необходимым для работы Сервиса.</p>
+ <h2>5. Безопасность</h2><ul><li>Все соединения с Сервисом идут по защищённому протоколу HTTPS.</li><li>Данные в базе шифруются на стороне Google при хранении.</li><li>Правила доступа к базе разрешают каждому пользователю читать и изменять только свои записи. Другие пользователи и посторонние их не видят.</li><li>Вход возможен только через Google или по почте с паролем. Рекомендуем использовать надёжный пароль и не входить в аккаунт на чужих устройствах.</li><li>Если вы заметите подозрительную активность, смените пароль и сообщите нам.</li></ul>
+ <h2>6. Срок хранения и удаление</h2><p>Данные хранятся, пока существует ваш аккаунт. Вы можете в любой момент выгрузить их (Настройки → Данные → CSV или резервная копия) и удалить аккаунт со всеми записями (Настройки → Конфиденциальность → «Удалить аккаунт и все данные»). Удаление необратимо.</p>
+ <h2>7. Ваши права</h2><p>Вы вправе знать, какие ваши данные хранятся, получать их копию, исправлять, удалять и отозвать согласие на обработку, удалив аккаунт. Большую часть этого можно сделать прямо в приложении.</p>
+ <h2>8. Cookies</h2><p>Мы не используем рекламные и аналитические cookies. Браузерное хранилище нужно только для работы Сервиса: сохранения настроек и сессии входа.</p>
+ <h2>9. Дети</h2><p>Сервис не предназначен для детей младше 16 лет без согласия родителей или законных представителей.</p>
+ <h2>10. Изменения и контакты</h2><p>Мы можем обновлять эту политику; дата редакции указана вверху. По вопросам о данных ${contactLine()}.</p>`
+ :`<h1>Условия использования</h1><div class="upd">Редакция от 2 декабря 2026 года</div>
+ <h2>1. О Сервисе</h2><p>KOIIIELEK — бесплатное веб-приложение для учёта личных финансов: счетов, операций, переводов, бюджетов, целей и долгов. Регистрируясь или пользуясь Сервисом, вы принимаете эти условия и <a href="#privacy">Политику конфиденциальности</a>.</p>
+ <h2>2. Аккаунт</h2><ul><li>Вы указываете действующую почту и отвечаете за сохранность пароля и доступа к своему аккаунту Google.</li><li>Один аккаунт предназначен для одного человека.</li><li>Мы можем ограничить доступ к аккаунту, если он используется для взлома, перегрузки Сервиса или иных незаконных действий.</li></ul>
+ <h2>3. Ваши данные</h2><p>Всё, что вы вносите в Сервис, принадлежит вам. Вы сами отвечаете за точность записей. Рекомендуем время от времени сохранять резервную копию (Настройки → Данные).</p>
+ <h2>4. Не финансовая консультация</h2><p>Сервис помогает вести учёт, но не даёт финансовых, инвестиционных, налоговых или юридических советов. Курсы валют загружаются из открытых источников, носят справочный характер и могут отличаться от курсов вашего банка.</p>
+ <h2>5. Доступность</h2><p>Сервис предоставляется «как есть». Мы стараемся, чтобы он работал стабильно, но не гарантируем отсутствие перерывов и ошибок и можем менять функции. Мы не отвечаем за убытки, возникшие из-за использования Сервиса или невозможности им воспользоваться, в пределах, допустимых законодательством Республики Казахстан.</p>
+ <h2>6. Запрещено</h2><ul><li>пытаться получить доступ к чужим данным или к системе Сервиса;</li><li>использовать автоматические средства для перегрузки Сервиса;</li><li>использовать Сервис для незаконной деятельности.</li></ul>
+ <h2>7. Прекращение использования</h2><p>Вы можете в любой момент перестать пользоваться Сервисом и удалить аккаунт со всеми данными в разделе «Настройки».</p>
+ <h2>8. Изменения и контакты</h2><p>Мы можем обновлять эти условия; дата редакции указана вверху. Продолжая пользоваться Сервисом после изменений, вы принимаете новую редакцию. По вопросам ${contactLine()}.</p>`;
+ return`<div class="doc"><div class="dtop"><button class="btn sm" data-act="docBack">${ic('left',18)}Назад</button><span class="logo">KOIIIELEK</span></div><article>${body}<div class="switch"><a class="btn" href="#${P?'terms':'privacy'}">${P?'Условия использования':'Политика конфиденциальности'}</a></div></article></div>`}
 
 /* ---------- форма операции ---------- */
 function openTx(p={}){const ws=activeW();if(!ws.length){toast('Сначала добавьте счёт');openWallet();return}
@@ -1035,6 +1075,10 @@ const ACT={
  rpNext:()=>{const p=UI.rp;if(p.kind==='year')p.y++;else{const d=new Date(p.y,p.m+1,1);p.y=d.getFullYear();p.m=d.getMonth()}render()},
  rtab:el=>{UI.rtab=el.dataset.v;render()},rpOpen:el=>{UI.open[el.dataset.id]=!UI.open[el.dataset.id];render()},dsel:el=>{UI.dsel=+el.dataset.v;render()},
  theme:el=>{S.settings.theme=el.dataset.v;commit()},
+ docBack:()=>{location.hash=S?'prefs':'start'},
+ deleteAccount:async()=>{const cloud=MODE==='cloud';if(!await confirmDel(cloud?'Удалить аккаунт навсегда?':'Удалить данные с устройства?',cloud?'Аккаунт, все счета, операции, цели и долги будут удалены с сервера без возможности восстановления. Перед удалением можно сохранить резервную копию в разделе «Данные».':'Все счета, операции, цели и долги будут удалены из этого браузера без возможности восстановления.',cloud?'Удалить аккаунт':'Удалить данные'))return;
+  if(cloud){try{const u=FB.auth.currentUser;if(FB.unsub){FB.unsub();FB.unsub=null}await FB.ref.delete();await u.delete();LS.del('budget.lastAuth');toast('Аккаунт и данные удалены')}catch(e){if(e.code==='auth/requires-recent-login'){toast('Данные удалены. Чтобы удалить сам аккаунт, войдите заново и повторите.');FB.auth.signOut()}else toast('Не удалось удалить: '+e.message)}return}
+  LS.del('budget.state');LS.del('budget.mode');LS.del('budget.lastWallet');S=null;MODE=null;location.hash='';render();toast('Данные удалены')},
  ratesRefresh:()=>refreshRates(false),
  exportCsv:()=>openExport(csv(),`budget-${today()}.csv`,'text/csv;charset=utf-8','Экспорт в CSV'),
  exportJson:()=>{const o={...S};delete o._u;openExport(JSON.stringify(o,null,1),`budget-backup-${today()}.json`,'application/json','Резервная копия')},
