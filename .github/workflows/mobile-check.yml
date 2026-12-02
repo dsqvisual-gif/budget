@@ -1,5 +1,8 @@
 name: Mobile check
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -26,6 +29,16 @@ jobs:
         run: npx expo export --platform web --output-dir dist
       - uses: actions/upload-artifact@v4
         with: { name: web-dist, path: mobile/dist, retention-days: 7 }
+      - name: Screenshots
+        run: |
+          npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+          (cd dist && npx --yes serve -s -l 8765 . >/dev/null 2>&1 &)
+          sleep 2; mkdir -p shots; node scripts/shots.mjs | tee shots/console.txt
+      - name: Push screenshots to branch mobile-shots
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -r mobile/shots /tmp/shots; git checkout --orphan mobile-shots; git rm -rfq . ; cp /tmp/shots/* .; git add -A; git commit -qm "screenshots ${{ github.sha }}"; git push -f origin mobile-shots
 
   android:
     runs-on: ubuntu-latest
