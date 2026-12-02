@@ -21,8 +21,13 @@ jobs:
           set -x
           npx --yes create-expo-app@latest koi-tmp --template blank-typescript@sdk-57 --no-install
           cd koi-tmp
-          export NPM_CONFIG_BEFORE=2026-11-20T00:00:00Z
-          echo "NPM_CONFIG_BEFORE=2026-11-20T00:00:00Z" >> $GITHUB_ENV
+          BAD=$(for pk in core helper-string-parser parser types traverse generator code-frame helper-validator-identifier; do npm view @babel/$pk time --json 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const t=JSON.parse(s);const v=Object.keys(t).filter(k=>/^7\.29\.1[7-9]|^7\.29\.[2-9]\d|^7\.3\d/.test(k)).map(k=>t[k]).sort()[0];if(v)console.log(v)}catch(e){}})"; done | sort | head -1)
+          echo "first suspicious babel publish: $BAD"
+          if [ -n "$BAD" ]; then B=$(node -e "console.log(new Date(new Date(process.argv[1]).getTime()-60000).toISOString())" "$BAD"); else B=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
+          echo "using before=$B"
+          export NPM_CONFIG_BEFORE=$B
+          echo "NPM_CONFIG_BEFORE=$B" >> $GITHUB_ENV
+          node -e "const p=require('./package.json');for(const k of Object.keys(p.dependencies)){if(/^~\d+\.\d+\.\d+$/.test(p.dependencies[k]))p.dependencies[k]=p.dependencies[k].replace(/\.\d+$/,'.0')}require('fs').writeFileSync('package.json',JSON.stringify(p,null,2))"
           cat package.json
           npm install
           npx expo install expo-router react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar \
