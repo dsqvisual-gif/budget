@@ -817,7 +817,7 @@ function vPrefs(){const s=S.settings;const curs=[...new Set([s.base,...s.curs,..
  <div class="panel"><h2>Данные</h2><div class="stack"><button class="btn wide" data-act="exportCsv">${ic('down')}Экспорт операций в CSV</button><button class="btn wide" data-act="exportJson">${ic('down')}Резервная копия (JSON)</button><label class="btn wide">${ic('up')}Восстановить из копии<input type="file" accept=".json,application/json" data-ch="importJson" hidden></label>
  <button class="btn wide" data-act="loadDemo">Заполнить примером данных</button><button class="btn wide danger" data-act="wipe">${ic('trash')}Удалить все данные</button></div>
  <p class="tiny muted">${S.txs.length} операций · ${S.wallets.length} счетов · ${S.categories.length} категорий</p></div>
- ${isStandalone()?'':`<div class="panel"><h2>Приложение</h2><p class="small muted" style="margin:-4px 0 12px">Установите KOIIIELEK на телефон или компьютер — с иконкой, на весь экран и без интернета.</p>${installBtn('btn wide pri')}</div>`}
+ ${inApp()?'':`<div class="panel"><h2>Приложение</h2><p class="small muted" style="margin:-4px 0 12px">Установите KOIIIELEK на телефон: своя иконка, на весь экран, тот же аккаунт и данные.</p><div class="stack"><button class="btn wide pri" data-act="getAndroid">${ic('down',18)}Скачать для Android</button><button class="btn wide" data-act="install">Установить на iPhone</button></div></div>`}
  <div class="panel"><h2>Конфиденциальность</h2><div class="stack"><a class="btn wide" href="#privacy">Политика конфиденциальности</a><a class="btn wide" href="#terms">Условия использования</a><button class="btn wide danger" data-act="deleteAccount">${ic('trash')}${MODE==='cloud'?'Удалить аккаунт и все данные':'Удалить все данные с устройства'}</button></div></div></div>`}
 
 /* вход и стартовая страница */
@@ -1189,6 +1189,7 @@ const ACT={
  rtab:el=>{UI.rtab=el.dataset.v;render()},rpOpen:el=>{UI.open[el.dataset.id]=!UI.open[el.dataset.id];render()},dsel:el=>{UI.dsel=+el.dataset.v;render()},
  theme:el=>{S.settings.theme=el.dataset.v;commit()},
  install:()=>{closeM();openInstall()},
+ getAndroid:()=>{closeM();openAndroid()},
  docBack:()=>{location.hash=S?'prefs':'start'},
  deleteAccount:async()=>{const cloud=MODE==='cloud';if(!await confirmDel(cloud?'Удалить аккаунт навсегда?':'Удалить данные с устройства?',cloud?'Аккаунт, все счета, операции, цели и долги будут удалены с сервера без возможности восстановления. Перед удалением можно сохранить резервную копию в разделе «Данные».':'Все счета, операции, цели и долги будут удалены из этого браузера без возможности восстановления.',cloud?'Удалить аккаунт':'Удалить данные'))return;
   if(cloud){try{const u=FB.auth.currentUser;if(FB.unsub){FB.unsub();FB.unsub=null}await FB.ref.delete();await u.delete();LS.del('budget.lastAuth');toast('Аккаунт и данные удалены')}catch(e){if(e.code==='auth/requires-recent-login'){toast('Данные удалены. Чтобы удалить сам аккаунт, войдите заново и повторите.');FB.auth.signOut()}else toast('Не удалось удалить: '+e.message)}return}
@@ -1239,7 +1240,15 @@ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platfo
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 addEventListener('appinstalled',()=>{INSTALL=null;toast('KOIIIELEK установлен на ваш экран');render()});
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-function installBtn(cls){return isStandalone()?'':`<button class="${cls} instb" data-act="install">${ic('down',18)}Установить приложение</button>`}
+const APK_URL='https://github.com/dsqvisual-gif/budget/releases/download/android-latest/koiiielek.apk';
+const isAndroid=()=>/android/i.test(navigator.userAgent);
+try{if(/[?&]source=android/.test(location.search)||document.referrer.startsWith('android-app://kz.koiiielek.app'))LS.set('budget.inApp','android')}catch(e){}
+const inApp=()=>isStandalone()||LS.get('budget.inApp')==='android';
+function installBtn(cls){if(inApp())return'';if(isIOS())return`<button class="${cls} instb" data-act="install">${ic('down',18)}Установить на iPhone</button>`;return`<button class="${cls} instb" data-act="getAndroid">${ic('down',18)}Скачать для Android</button>`}
+function openAndroid(){const a=isAndroid();modal(`${sh('KOIIIELEK для Android')}<div class="body"><p class="muted" style="margin:0">Приложение — точная копия сайта: тот же аккаунт, те же данные, вход через Google и по почте. Обновления сайта появляются в приложении сами.</p>
+ ${a?`<a class="btn wide pri" href="${APK_URL}" download>${ic('down',18)}Скачать KOIIIELEK.apk · 0,4 МБ</a>`:`<div class="note">Откройте этот сайт на телефоне с Android и нажмите «Скачать для Android». Или скачайте файл здесь и перекиньте его на телефон.</div><a class="btn wide" href="${APK_URL}" download>${ic('down',18)}Скачать APK · 0,4 МБ</a>`}
+ <ol class="isteps"><li>Скачайте файл <b>koiiielek.apk</b>.</li><li>Откройте его из уведомления о загрузке или из папки <b>«Загрузки»</b>.</li><li>Если телефон спросит — разрешите установку <b>из этого источника</b> (браузера) и вернитесь назад.</li><li>Нажмите <b>«Установить»</b>. Если Play Защита предупредит о неизвестном разработчике — нажмите <b>«Подробнее» → «Всё равно установить»</b>.</li><li>Готово — KOIIIELEK появится среди приложений.</li></ol>
+ <p class="tiny muted" style="margin:0">Приложение не из Google Play, поэтому Android задаёт эти вопросы. Оно не запрашивает никаких разрешений, кроме доступа в интернет.</p></div>`)}
 function openInstall(){if(INSTALL){INSTALL.prompt();INSTALL.userChoice.finally(()=>{INSTALL=null});return}
  const ios=isIOS();modal(`${sh('Установить KOIIIELEK')}<div class="body"><p class="muted" style="margin:0">Приложение появится на экране «Домой» с иконкой, будет открываться на весь экран без адресной строки и работать без интернета.</p>
  ${ios?`<ol class="isteps"><li>Откройте этот сайт в <b>Safari</b>.</li><li>Нажмите кнопку <b>«Поделиться»</b> — квадрат со стрелкой вверх внизу экрана.</li><li>Прокрутите и выберите <b>«На экран „Домой“»</b>.</li><li>Нажмите <b>«Добавить»</b> в правом верхнем углу.</li></ol>`
