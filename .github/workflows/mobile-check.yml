@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: [main]
+    branches: [main, eas-build]
     paths: ['mobile/**', '.github/workflows/mobile-check.yml']
   workflow_dispatch:
 

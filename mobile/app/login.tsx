@@ -38,8 +38,9 @@ async function googleSignIn() {
     // окно входа открывается поверх приложения и само закрывается после выбора аккаунта
     const r = await WebBrowser.openAuthSessionAsync(SITE + 'app-auth.html?state=' + state, 'koiiielek://auth');
     if (r.type === 'success' && r.url) {
-      const q = new URL(r.url.replace('koiiielek://', 'https://x/')).searchParams; const params: Record<string, string> = {};
-      q.forEach((v, k) => { params[k] = v }); router.replace({ pathname: '/auth', params });
+      const params: Record<string, string> = {};
+      (r.url.split('?')[1] || '').split('&').forEach(kv => { const i = kv.indexOf('='); if (i > 0) params[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')) });
+      router.replace({ pathname: '/auth', params });
     }
   } catch { Alert.alert('Не удалось открыть окно входа', 'Попробуйте ещё раз.') }
 }
