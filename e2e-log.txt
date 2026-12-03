@@ -1,0 +1,26 @@
+DUMP: UI hierchary dumped to: /sdcard/ui.xml | xml len 4156 | texts: ["Pixel Launcher isn't responding", 'Close app', 'Wait']
+DUMP: UI hierchary dumped to: /sdcard/ui.xml | xml len 12640 | texts: ['Thu, Dec 3', 'Gmail', 'Photos', 'YouTube', 'Phone', 'Messages', 'Chrome', 'KOIIIELEK']
+DUMP: UI hierchary dumped to: /sdcard/ui.xml | xml len 12640 | texts: ['Thu, Dec 3', 'Gmail', 'Photos', 'YouTube', 'Phone', 'Messages', 'Chrome', 'KOIIIELEK']
+shot 01-start
+FOCUS: =Window{8042236 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  
+shot 02-email
+edits [(540, 616), (540, 848)]
+shot 03-email-result
+EMAIL RESULT TEXTS: ['Пароль', 'Забыли пароль?', 'Входили на сайте через Google? Тогда пароля у вас нет — вернитесь назад и нажмите «Продолжить с Google».']
+shot 04-overview
+shot 05-tx
+KEYBOARD SHOWN ON TX OPEN: False
+shot 06-drag
+shot 07-after-drop
+shot 08-ops
+shot 09-plans
+shot 10-more
+shot 11-cats
+shot 12-goals
+shot 13-debts
+shot 14-reports
+LOGCAT TAIL:
+ --------- beginning of main
+12-03 05:50:46.382  6292  6333 I ReactNativeJS: Running "main"
+
