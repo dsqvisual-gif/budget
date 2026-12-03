@@ -15,9 +15,19 @@ def dump():
     if _dumped[0] < 3: _dumped[0] += 1; print('DUMP:', (r.stdout + r.stderr).strip()[:200], '| xml len', len(x), '| texts:', re.findall(r'text="([^"]+)"', x)[:12])
     try: return ET.fromstring(x[x.index('<?xml'):] if '<?xml' in x else x)
     except Exception: return None
+def anr(root):
+    # системное окно «приложение не отвечает» закрывает экран — нажимаем «Подождать»
+    if root is None: return False
+    for n in root.iter('node'):
+        if "isn't responding" in (n.get('text') or '') or 'не отвечает' in (n.get('text') or ''):
+            for m in root.iter('node'):
+                if (m.get('text') or '') in ('Wait', 'Подождать', 'Close app', 'Закрыть приложение'):
+                    b = [int(v) for v in re.findall(r'\d+', m.get('bounds'))]; sh('shell', 'input', 'tap', str((b[0]+b[2])//2), str((b[1]+b[3])//2)); time.sleep(2); return True
+    return False
 def find(txt, exact=False):
-    for _ in range(6):
+    for _ in range(8):
         root = dump()
+        if anr(root): continue
         if root is not None:
             for n in root.iter('node'):
                 t = (n.get('text') or '') + '|' + (n.get('content-desc') or '')
@@ -39,7 +49,11 @@ def edits():
 
 sh('install', '-r', sys.argv[1], check=True)
 sh('logcat', '-c')
-sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(25); shot('01-start'); print('FOCUS:', sh('shell', 'dumpsys', 'window').split('mCurrentFocus')[1][:120] if 'mCurrentFocus' in sh('shell', 'dumpsys', 'window') else '?')
+time.sleep(40)
+for _ in range(4): anr(dump())
+sh('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity'); time.sleep(20)
+for _ in range(3): anr(dump())
+shot('01-start'); print('FOCUS:', sh('shell', 'dumpsys', 'window').split('mCurrentFocus')[1][:120] if 'mCurrentFocus' in sh('shell', 'dumpsys', 'window') else '?')
 # вход по почте с заведомо неверными данными — проверяем, что Firebase отвечает
 if tap('Продолжить с почтой'):
     shot('02-email'); e = edits(); print('edits', e)
@@ -52,7 +66,7 @@ if tap('Продолжить с почтой'):
         print('EMAIL RESULT TEXTS:', [t for t in texts if 'парол' in t.lower() or 'ошиб' in t.lower() or 'auth' in t.lower() or 'error' in t.lower() or 'сети' in t.lower() or 'интернет' in t.lower()])
     sh('shell', 'input', 'keyevent', '4'); time.sleep(2); sh('shell', 'input', 'keyevent', '4'); time.sleep(2)
 # без регистрации → обзор
-if not find('Попробовать без регистрации'): sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(6)
+if not find('Попробовать без регистрации'): sh('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity'); time.sleep(8)
 tap('Попробовать без регистрации'); time.sleep(4); shot('04-overview')
 # новая операция (клавиатура не должна открыться)
 tap('Добавить операцию'); time.sleep(2); shot('05-tx')
