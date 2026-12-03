@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: [main]
+    branches: [main, eas-build]
     paths: ['.github/workflows/deps.yml']
 
 env:
