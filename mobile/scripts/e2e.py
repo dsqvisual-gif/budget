@@ -8,8 +8,11 @@ def sh(*a, check=False):
     return r.stdout
 def shot(name): 
     time.sleep(1.2); subprocess.run(f'adb exec-out screencap -p > {OUT}/{name}.png', shell=True); print('shot', name)
+_dumped = [0]
 def dump():
-    sh('shell', 'uiautomator', 'dump', '/sdcard/ui.xml'); x = sh('shell', 'cat', '/sdcard/ui.xml')
+    r = subprocess.run(['adb', 'shell', 'uiautomator', 'dump', '/sdcard/ui.xml'], capture_output=True, text=True)
+    x = sh('shell', 'cat', '/sdcard/ui.xml')
+    if _dumped[0] < 3: _dumped[0] += 1; print('DUMP:', (r.stdout + r.stderr).strip()[:200], '| xml len', len(x), '| texts:', re.findall(r'text="([^"]+)"', x)[:12])
     try: return ET.fromstring(x[x.index('<?xml'):] if '<?xml' in x else x)
     except Exception: return None
 def find(txt, exact=False):
@@ -36,7 +39,7 @@ def edits():
 
 sh('install', '-r', sys.argv[1], check=True)
 sh('logcat', '-c')
-sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(12); shot('01-start')
+sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(25); shot('01-start'); print('FOCUS:', sh('shell', 'dumpsys', 'window').split('mCurrentFocus')[1][:120] if 'mCurrentFocus' in sh('shell', 'dumpsys', 'window') else '?')
 # вход по почте с заведомо неверными данными — проверяем, что Firebase отвечает
 if tap('Продолжить с почтой'):
     shot('02-email'); e = edits(); print('edits', e)

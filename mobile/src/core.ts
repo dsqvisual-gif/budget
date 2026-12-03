@@ -15,7 +15,7 @@ export interface PlanPay { n: number; date: string; amount: number; txId: string
 export interface Plan { id: string; name: string; total: number; months: number; monthly: number; start: string; currency: string; wallet: string | null; cat?: string; payments: PlanPay[]; closed: boolean }
 export interface Goal { id: string; name: string; target: number; currency: string; start: number; deadline: string; color: string; wallet: string | null; log: { id: string; date: string; amount: number; txId: string | null }[] }
 export interface Debt { id: string; kind: 'lent' | 'borrowed'; person: string; amount: number; currency: string; date: string; due: string; note: string; payments: { id: string; date: string; amount: number; wallet: string | null; txId: string | null }[]; closed: boolean; txId: string | null }
-export interface Settings { base: string; theme: 'system' | 'light' | 'dark'; rates: Record<string, number>; ratesAt: string; ratesSrc: string; curs: string[] }
+export interface Settings { themeSet?: boolean; base: string; theme: 'system' | 'light' | 'dark'; rates: Record<string, number>; ratesAt: string; ratesSrc: string; curs: string[] }
 export interface State { v: number; updated: number; settings: Settings; wallets: Wallet[]; categories: Category[]; txs: Tx[]; goals: Goal[]; debts: Debt[]; plans: Plan[] }
 
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
@@ -74,14 +74,14 @@ export function blankCats(): Category[] {
 }
 export function blankState(): State {
   return {
-    v: 1, updated: Date.now(), settings: { base: 'KZT', theme: 'dark', rates: { ...DEF_RATES }, ratesAt: '', ratesSrc: 'примерные значения', curs: ['KZT', 'USD', 'EUR', 'RUB'] },
+    v: 1, updated: Date.now(), settings: { base: 'KZT', theme: 'light', themeSet: true, rates: { ...DEF_RATES }, ratesAt: '', ratesSrc: 'примерные значения', curs: ['KZT', 'USD', 'EUR', 'RUB'] },
     wallets: [{ id: uid(), name: 'Карта', type: 'card', currency: 'KZT', initial: 0, color: '#2f6fc0' }, { id: uid(), name: 'Наличные', type: 'cash', currency: 'KZT', initial: 0, color: '#5d9c3b' }],
     categories: blankCats(), txs: [], goals: [], debts: [], plans: []
   };
 }
 export function migrate(o: any): State {
   o = o && typeof o === 'object' ? o : {}; const b = blankState();
-  o.settings = { ...b.settings, ...(o.settings || {}) }; o.settings.rates = { ...DEF_RATES, ...(o.settings.rates || {}) };
+  const hadSet = !!(o.settings && o.settings.themeSet); o.settings = { ...b.settings, ...(o.settings || {}) }; if (!hadSet) { o.settings.theme = 'light'; o.settings.themeSet = true } o.settings.rates = { ...DEF_RATES, ...(o.settings.rates || {}) };
   for (const k of ['wallets', 'categories', 'txs', 'goals', 'debts', 'plans']) if (!Array.isArray(o[k])) o[k] = k === 'categories' ? b.categories : [];
   o.categories.forEach((c: any) => { c.subs = Array.isArray(c.subs) ? c.subs : []; c.limit = +c.limit || 0 });
   o.goals.forEach((g: any) => g.log = Array.isArray(g.log) ? g.log : []); o.debts.forEach((d: any) => d.payments = Array.isArray(d.payments) ? d.payments : []);
@@ -166,3 +166,5 @@ export function removeTx(S: State, id: string) {
 }
 export function planCat(S: State) { let c = S.categories.find(x => x.kind === 'expense' && x.name === 'Рассрочки'); if (!c) { c = { id: uid(), kind: 'expense', name: 'Рассрочки', icon: 'cal', color: '#1C46F5', limit: 0, subs: [] }; S.categories.push(c) } return c.id }
 export function annuity(P: number, n: number, rate: number) { const r = rate / 1200; return r > 0 ? P * r / (1 - Math.pow(1 + r, -n)) : P / n }
+
+export const debtLeft = (d: Debt) => Math.max(0, d.amount - d.payments.reduce((s, p) => s + p.amount, 0));

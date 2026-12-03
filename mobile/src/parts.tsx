@@ -43,3 +43,11 @@ export function SecHead({ title, onEdit, right }: { title: string; onEdit?: () =
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{right}{onEdit ? <Pressable onPress={() => { tap(); onEdit() }} style={{ width: 32, height: 32, borderRadius: 10, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.panel, alignItems: 'center', justifyContent: 'center' }}><Icon name="edit" size={15} color={theme.ink} /></Pressable> : null}</View>
   </View>;
 }
+
+// Шапка обычного (не модального) экрана: назад + заголовок + действие справа
+export function ScreenHead({ title, right }: { title: string; right?: React.ReactNode }) {
+  const { theme } = useStore(); const { useSafeAreaInsets } = require('react-native-safe-area-context'); const ins = useSafeAreaInsets();
+  return <View style={{ paddingTop: ins.top + 6, paddingHorizontal: 8, paddingBottom: 4, flexDirection: 'row', alignItems: 'center', backgroundColor: theme.bg }}>
+    <IconBtn name="left" color={theme.ink} onPress={() => router.back()} /><T v="h1" style={{ flex: 1 }} n={1}>{title}</T>{right ? <View style={{ marginRight: 6 }}>{right}</View> : null}
+  </View>;
+}

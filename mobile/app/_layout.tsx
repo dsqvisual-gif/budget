@@ -28,7 +28,17 @@ function Root() {
       <Stack.Screen name="wallet" options={modal} />
       <Stack.Screen name="wallets" />
       <Stack.Screen name="prefs" />
+      <Stack.Screen name="auth" options={{ animation: 'fade' }} />
       <Stack.Screen name="choose" options={{ ...modal, gestureEnabled: false }} />
+      <Stack.Screen name="cats" />
+      <Stack.Screen name="goals" />
+      <Stack.Screen name="debts" />
+      <Stack.Screen name="reports" />
+      <Stack.Screen name="cat" options={modal} />
+      <Stack.Screen name="goal" options={modal} />
+      <Stack.Screen name="goalmove" options={modal} />
+      <Stack.Screen name="debt" options={modal} />
+      <Stack.Screen name="debtpay" options={modal} />
     </Stack>
     <Toasts />
   </View>;

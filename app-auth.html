@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#131313">
+<title>Вход в приложение KOIIIELEK</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>
+/* Страница-мост: вход через Google для мобильного приложения KOIIIELEK */
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#131313;color:#F7F7F7;font:16px/1.5 Onest,system-ui,sans-serif;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px calc(32px + env(safe-area-inset-bottom));overflow:hidden}
+.glow{position:fixed;inset:-10% -30% 45%;filter:blur(60px);pointer-events:none}.glow i{position:absolute;border-radius:50%}
+.glow i:nth-child(1){width:60%;height:60%;left:6%;top:20%;background:#D2FF52;opacity:.55}.glow i:nth-child(2){width:78%;height:66%;right:2%;top:30%;background:#1C46F5}
+h1{position:relative;font:800 clamp(30px,9vw,44px)/1 Unbounded,sans-serif;text-transform:uppercase;letter-spacing:-.03em;margin:0 0 12px}
+p{position:relative;color:#b5b5b5;margin:0 0 22px}
+.b{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:18px;border:0;font:600 16px Onest,sans-serif;cursor:pointer;text-decoration:none;margin-top:12px}
+.w{background:#F7F7F7;color:#131313}.l{background:#D2FF52;color:#131313}.d{background:#1e1e1e;color:#F7F7F7;border:1px solid #2e2e2e}
+.err{position:relative;color:#FF6B5E;font-weight:600;min-height:1em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"><i></i><i></i></div>
+<h1 id="t">Вход в KOIIIELEK</h1>
+<p id="s">Войдите через Google — и мы вернём вас в приложение.</p>
+<div class="err" id="e"></div>
+<button class="b w" id="go"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Продолжить с Google</button>
+<a class="b l" id="back" hidden>Вернуться в приложение</a>
+<a class="b d" id="cancel" href="koiiielek://auth?cancel=1">Отмена</a>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+{
+const cfg={apiKey:"AIzaSyBqweFU-AL7MzabQhHwXzbs6-FthkghHlI",authDomain:"koiiielek.firebaseapp.com",projectId:"koiiielek",appId:"1:452680515273:web:689681ecf401d99655d718"};
+const q=new URLSearchParams(location.search);
+// state приходит из приложения и возвращается обратно — так приложение проверяет, что ответ на его запрос
+const state=(q.get('state')||sessionStorage.getItem('koi_state')||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,64);
+if(state)sessionStorage.setItem('koi_state',state);
+const $=id=>document.getElementById(id);
+firebase.initializeApp(cfg);const auth=firebase.auth();
+function done(r){const cred=firebase.auth.GoogleAuthProvider.credentialFromResult(r);if(!cred||!cred.idToken){$('e').textContent='Google не вернул данные для входа. Попробуйте ещё раз.';return}
+ const url='koiiielek://auth?state='+encodeURIComponent(state)+'&id_token='+encodeURIComponent(cred.idToken)+(cred.accessToken?'&access_token='+encodeURIComponent(cred.accessToken):'');
+ sessionStorage.removeItem('koi_state');$('t').textContent='Готово!';$('s').textContent='Возвращаем вас в приложение…';$('go').hidden=true;$('cancel').hidden=true;$('back').hidden=false;$('back').href=url;
+ location.href=url;auth.signOut().catch(()=>{})}
+function fail(e){if(e&&e.code==='auth/popup-closed-by-user')return;$('e').textContent='Не удалось войти: '+(e&&e.message||e)}
+const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+auth.getRedirectResult().then(r=>{if(r&&r.credential)done(r)}).catch(fail);
+$('go').addEventListener('click',()=>{$('e').textContent='';auth.signInWithPopup(prov).then(done).catch(e=>{if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))auth.signInWithRedirect(prov).catch(fail);else fail(e)})});
+}
+</script>
+</body>
+</html>

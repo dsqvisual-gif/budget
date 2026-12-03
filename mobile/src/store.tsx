@@ -118,7 +118,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.multiRemove([K.state, K.mode]); setS(null); setMode(null); setHasLocal(false); return null;
   }, []);
 
-  const theme = pickTheme(S?.settings.theme ?? 'dark', sys);
+  const theme = pickTheme(S?.settings.theme ?? 'light', sys);
   const c = useMemo(() => S ? new Calc(S) : null, [S]);
   const value: Store = { ready, S, mode, user, sync, theme, c, commit, undo, toast, toasts, startLocal, signOut, deleteEverything, needsChoice, chooseFirst, hasLocal, ui, setMonth: (y, m) => setUi({ y, m }) };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

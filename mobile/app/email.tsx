@@ -28,6 +28,7 @@ export default function Email() {
       <Field label="Почта" value={e} onChangeText={setE} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" placeholder="you@mail.kz" autoFocus />
       <Field label="Пароль" value={p} onChangeText={setP} secureTextEntry autoComplete={mode === 'up' ? 'new-password' : 'current-password'} textContentType={mode === 'up' ? 'newPassword' : 'password'} placeholder={mode === 'up' ? 'Минимум 6 символов' : 'Ваш пароль'} onSubmitEditing={mode === 'in' ? go : undefined} />
       {mode === 'up' ? <Field label="Повторите пароль" value={p2} onChangeText={setP2} secureTextEntry textContentType="newPassword" onSubmitEditing={go} /> : <Btn small title="Забыли пароль?" onPress={reset} style={{ alignSelf: 'flex-start' }} />}
+      {mode === 'in' ? <View style={{ backgroundColor: theme.soft, borderRadius: 12, padding: 12 }}><T v="small" c={theme.ink}>Входили на сайте через Google? Тогда пароля у вас нет — вернитесь назад и нажмите «Продолжить с Google».</T></View> : null}
       <T v="tiny">{mode === 'up' ? 'Создавая аккаунт' : 'Продолжая'}, вы принимаете Условия использования и Политику конфиденциальности.</T>
       {err ? <T v="b" c={theme.bad} style={{ fontSize: 14 }}>{err}</T> : null}
       {ok ? <T v="b" c={theme.inc} style={{ fontSize: 14 }}>{ok}</T> : null}

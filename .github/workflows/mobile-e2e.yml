@@ -41,9 +41,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: python3 mobile/scripts/e2e.py mobile/android/app/build/outputs/apk/release/app-release.apk | tee e2e-log.txt
         env: { OUT: e2e }
-      - name: Push results to branch mobile-e2e
+      - name: Push results to branch mobile-e2e-results
         if: always()
         run: |
-          mkdir -p /tmp/e2e && cp -r e2e/* /tmp/e2e/ 2>/dev/null || true; cp e2e-log.txt /tmp/e2e/ 2>/dev/null || true
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan mobile-e2e-results; git rm -rfq . ; cp -r /tmp/e2e/* . ; git add -A; git commit -qm "e2e ${{ github.sha }}" || true; git push -f origin mobile-e2e-results
+          rm -rf /tmp/res && mkdir -p /tmp/res && cp -r e2e/. /tmp/res/ 2>/dev/null || true; cp e2e-log.txt /tmp/res/ 2>/dev/null || true
+          cd /tmp/res && git init -q -b mobile-e2e-results && git add -A && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "e2e ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mobile-e2e-results

@@ -7,8 +7,8 @@ import { T, Card, Icon, tap } from '../../src/ui';
 import { SyncBadge } from '../../src/parts';
 
 const ITEMS: [string, string, string, string | null][] = [
-  ['wallets', 'Счета', 'card', '/wallets'], ['cats', 'Категории', 'tag', null], ['goals', 'Цели', 'target', null],
-  ['debts', 'Долги', 'hand', null], ['reports', 'Отчёты', 'pie', null], ['prefs', 'Настройки', 'prefs', '/prefs'],
+  ['wallets', 'Счета', 'card', '/wallets'], ['cats', 'Категории', 'tag', '/cats'], ['goals', 'Цели', 'target', '/goals'],
+  ['debts', 'Долги', 'hand', '/debts'], ['reports', 'Отчёты', 'pie', '/reports'], ['prefs', 'Настройки', 'prefs', '/prefs'],
 ];
 export default function More() {
   const { theme, user, mode } = useStore(); const ins = useSafeAreaInsets();

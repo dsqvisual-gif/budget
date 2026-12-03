@@ -562,10 +562,10 @@ function blankCats(){
   C('income','Проценты','bank','#2b8a6e'),
   C('income','Подарки','gift','#d9a521'),
   C('income','Прочее','dots','#7d776f')]}
-function blankState(){return{v:1,updated:Date.now(),settings:{base:'KZT',theme:'dark',rates:{...DEF_RATES},ratesAt:'',ratesSrc:'примерные значения',curs:['KZT','USD','EUR','RUB']},
+function blankState(){return{v:1,updated:Date.now(),settings:{base:'KZT',theme:'light',themeSet:true,rates:{...DEF_RATES},ratesAt:'',ratesSrc:'примерные значения',curs:['KZT','USD','EUR','RUB']},
  wallets:[{id:uid(),name:'Карта',type:'card',currency:'KZT',initial:0,color:'#2f6fc0'},{id:uid(),name:'Наличные',type:'cash',currency:'KZT',initial:0,color:'#5d9c3b'}],
  categories:blankCats(),txs:[],goals:[],debts:[],plans:[]}}
-function migrate(o){o=o&&typeof o==='object'?o:{};const b=blankState();o.settings={...b.settings,...(o.settings||{})};o.settings.rates={...DEF_RATES,...(o.settings.rates||{})};
+function migrate(o){o=o&&typeof o==='object'?o:{};const b=blankState();const hadSet=!!(o.settings&&o.settings.themeSet);o.settings={...b.settings,...(o.settings||{})};if(!hadSet){o.settings.theme='light';o.settings.themeSet=true}o.settings.rates={...DEF_RATES,...(o.settings.rates||{})};
  for(const k of['wallets','categories','txs','goals','debts','plans'])if(!Array.isArray(o[k]))o[k]=k==='categories'?b.categories:[];
  o.categories.forEach(c=>{c.subs=Array.isArray(c.subs)?c.subs:[];c.limit=+c.limit||0});o.goals.forEach(g=>g.log=Array.isArray(g.log)?g.log:[]);o.debts.forEach(d=>d.payments=Array.isArray(d.payments)?d.payments:[]);o.plans.forEach(p=>{p.payments=Array.isArray(p.payments)?p.payments:[];p.months=+p.months||1;p.monthly=+p.monthly||0;p.total=+p.total||p.monthly*p.months});
  o.txs=o.txs.filter(t=>t&&t.id&&t.date&&isFinite(+t.amount));o.updated=o.updated||Date.now();return o}
@@ -1209,7 +1209,7 @@ const ACT={
  rpPrev:()=>{const p=UI.rp;if(p.kind==='year')p.y--;else{const d=new Date(p.y,p.m-1,1);p.y=d.getFullYear();p.m=d.getMonth()}render()},
  rpNext:()=>{const p=UI.rp;if(p.kind==='year')p.y++;else{const d=new Date(p.y,p.m+1,1);p.y=d.getFullYear();p.m=d.getMonth()}render()},
  rtab:el=>{UI.rtab=el.dataset.v;render()},rpOpen:el=>{UI.open[el.dataset.id]=!UI.open[el.dataset.id];render()},dsel:el=>{UI.dsel=+el.dataset.v;render()},
- theme:el=>{S.settings.theme=el.dataset.v;commit()},
+ theme:el=>{S.settings.theme=el.dataset.v;S.settings.themeSet=true;commit()},
  install:()=>{closeM();openInstall()},
  getAndroid:()=>{closeM();openAndroid()},
  docBack:()=>{location.hash=S?'prefs':'start'},
