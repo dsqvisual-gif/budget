@@ -1,0 +1,29 @@
+name: Mobile deps
+
+permissions:
+  contents: write
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deps.yml']
+
+env:
+  NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm ci
+      - run: npx expo install expo-web-browser
+      - name: Commit
+        run: |
+          git config user.name "dsqvisual-gif"; git config user.email "dsqvisual-gif@users.noreply.github.com"
+          git add package.json package-lock.json
+          git diff --cached --quiet || git commit -m "Добавлен expo-web-browser (вход через Google внутри приложения)"
+          git push

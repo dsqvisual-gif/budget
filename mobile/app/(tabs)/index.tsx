@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { View, ScrollView, Pressable, Text, PanResponder, Animated } from 'react-native';
+import { View, ScrollView, Pressable, Text, PanResponder, Animated, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../src/store';
@@ -11,7 +11,8 @@ import { F, BRAND } from '../../src/theme';
 type Rect = { x: number; y: number; w: number; h: number };
 
 export default function Overview() {
-  const { c, S, ui, theme } = useStore(); const ins = useSafeAreaInsets();
+  const { c, S, ui, theme } = useStore(); const ins = useSafeAreaInsets(); const { width: W, height: H } = useWindowDimensions();
+  const [gridH, setGridH] = useState(0); const small = H < 720;
   // ---- перетаскивание: удерживаем счёт → тянем на категорию (расход/доход) или на другой счёт (перевод)
   const [drag, setDrag] = useState<Wallet | null>(null); const [hover, setHover] = useState<string | null>(null);
   const dragId = useRef<string | null>(null); const hoverRef = useRef<string | null>(null); const moved = useRef(false);
@@ -49,30 +50,35 @@ export default function Overview() {
   if (!c || !S) return null;
   const r = mRange(ui.y, ui.m), st = c.stats(r), bal = c.balances(), tot = c.totalBal(bal);
   const ex = c.byCat(r, 'expense'), inc = c.byCat(r, 'income'); const ws = c.activeW(); const nWal = ws.filter(w => !w.excluded).length;
-  const exp = S.categories.filter(x => x.kind === 'expense'); const cols: Category[][] = []; for (let i = 0; i < exp.length; i += 2) cols.push(exp.slice(i, i + 2));
+  const exp = S.categories.filter(x => x.kind === 'expense');
+  // плитки расходов подстраиваются под свободное место — экран не листается
+  const GAP = 8; let colsN = 4, rows = Math.max(1, Math.ceil(exp.length / colsN)), th = (gridH - (rows - 1) * GAP) / rows;
+  if (gridH && th < 50 && exp.length > 4) { colsN = 5; rows = Math.ceil(exp.length / colsN); th = (gridH - (rows - 1) * GAP) / rows }
+  const gridScroll = gridH > 0 && th < 40; th = Math.max(40, Math.min(th || 80, 96)); const tw = (W - 32 - (colsN - 1) * GAP) / colsN;
+  const mode = th >= 80 ? 'big' : th >= 58 ? 'mid' : 'mini';
   const newTx = (p: any) => { tap(); router.push({ pathname: '/tx', params: p }) };
   const hl = (k: string) => hover === k ? { borderWidth: 2, borderColor: theme.acc, transform: [{ scale: 1.05 }] } : null;
   const scroll = !drag;
 
   return <View style={{ flex: 1, backgroundColor: theme.bg }} {...responder.panHandlers}>
-    <ScrollView scrollEnabled={scroll} contentContainerStyle={{ paddingTop: ins.top + 10, paddingHorizontal: 16, paddingBottom: 28 }} showsVerticalScrollIndicator={false}>
+    <View style={{ flex: 1, paddingTop: ins.top + (small ? 6 : 10), paddingHorizontal: 16, paddingBottom: 26 }}>
       <MonthNav />
       {/* синяя карточка баланса */}
-      <View style={{ marginTop: 12, backgroundColor: BRAND.blue, borderRadius: 22, padding: 18, paddingBottom: 14, overflow: 'hidden' }}>
+      <View style={{ marginTop: small ? 8 : 12, backgroundColor: BRAND.blue, borderRadius: 22, padding: small ? 14 : 18, paddingBottom: small ? 10 : 14, overflow: 'hidden' }}>
         <View style={{ position: 'absolute', right: -34, top: -34, width: 100, height: 100, borderRadius: 50, backgroundColor: BRAND.lime }} />
         <Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffc0' }}>Всего на счетах · {nWal} {plural(nWal, 'счёт', 'счёта', 'счетов')}</Text>
-        <Text style={{ fontFamily: F.h, fontSize: 30, color: '#fff', letterSpacing: -0.6, marginTop: 4 }} numberOfLines={1} adjustsFontSizeToFit>{fmt(tot, c.B)}</Text>
-        <View style={{ flexDirection: 'row', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderColor: '#ffffff38', gap: 8 }}>
+        <Text style={{ fontFamily: F.h, fontSize: small ? 26 : 30, color: '#fff', letterSpacing: -0.6, marginTop: 2 }} numberOfLines={1} adjustsFontSizeToFit>{fmt(tot, c.B)}</Text>
+        <View style={{ flexDirection: 'row', marginTop: small ? 8 : 12, paddingTop: small ? 8 : 12, borderTopWidth: 1, borderColor: '#ffffff38', gap: 8 }}>
           {[['Доходы', fmt(st.inc, c.B, true), BRAND.lime], ['Расходы', fmt(-st.exp, c.B), '#fff'], ['Итог', fmt(st.net, c.B, true), '#fff']].map(([l, v, col]) =>
             <View key={l} style={{ flex: 1 }}><Text style={{ fontFamily: F.r, fontSize: 12, color: '#ffffffb8' }}>{l}</Text><Text style={{ fontFamily: F.b, fontSize: 14, color: col }} numberOfLines={1} adjustsFontSizeToFit>{v}</Text></View>)}
         </View>
       </View>
 
       <SecHead title="Счета" onEdit={() => router.push('/wallets')} />
-      <T v="tiny" style={{ marginTop: -4, marginBottom: 8 }}>Нажмите на счёт — новая операция. Удерживайте и перетащите на категорию или другой счёт.</T>
-      <ScrollView horizontal scrollEnabled={scroll} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
+      <T v="tiny" n={1} style={{ marginTop: -6, marginBottom: 6 }} adjustsFontSizeToFit>Удерживайте счёт и тяните на категорию или счёт</T>
+      <ScrollView horizontal scrollEnabled={scroll} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
         {ws.map(w => <Pressable key={w.id} ref={reg('w:' + w.id)} collapsable={false} onPress={() => newTx({ wallet: w.id })} onLongPress={e => startDrag(w, e)} delayLongPress={280} onPressOut={pressOut}
-          style={({ pressed }) => [{ width: 146, backgroundColor: theme.panel, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, borderTopWidth: 3, borderTopColor: w.color, opacity: drag?.id === w.id ? .35 : pressed ? .85 : 1 }, hl('w:' + w.id)]}>
+          style={({ pressed }) => [{ width: 146, backgroundColor: theme.panel, borderRadius: 18, paddingHorizontal: 14, paddingVertical: small ? 9 : 12, borderTopWidth: 3, borderTopColor: w.color, opacity: drag?.id === w.id ? .35 : pressed ? .85 : 1 }, hl('w:' + w.id)]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name={WTYPES[w.type]?.[1] || 'card'} size={16} color={w.color} /><T v="label" c={theme.mute} n={1} style={{ fontSize: 13, flex: 1 }}>{w.name}</T></View>
           <T v="b" n={1} style={{ fontSize: 17, marginTop: 4 }} adjustsFontSizeToFit>{fmt(bal[w.id], w.currency)}</T>
         </Pressable>)}
@@ -80,28 +86,28 @@ export default function Overview() {
       </ScrollView>
 
       <SecHead title="Доходы" onEdit={() => router.push({ pathname: '/cats', params: { kind: 'income' } })} />
-      <ScrollView horizontal scrollEnabled={scroll} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+      <ScrollView horizontal scrollEnabled={scroll} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
         {S.categories.filter(x => x.kind === 'income').map(ca => <Pressable key={ca.id} ref={reg('c:' + ca.id)} collapsable={false} onPress={() => newTx({ type: 'income', cat: ca.id })}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.panel, borderRadius: 16, paddingVertical: 9, paddingLeft: 9, paddingRight: 14, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.panel, borderRadius: 16, paddingVertical: small ? 7 : 9, paddingLeft: 9, paddingRight: 14, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
           <IcBox name={ca.icon} color={ca.color} size={32} />
           <View><T v="label" c={theme.mute} style={{ fontSize: 12.5 }}>{ca.name}</T><T v="b" style={{ fontSize: 14 }}>{fmt(inc[ca.id]?.v || 0, c.B)}</T></View>
         </Pressable>)}
       </ScrollView>
 
       <SecHead title="Расходы" onEdit={() => router.push({ pathname: '/cats', params: { kind: 'expense' } })} />
-      <ScrollView horizontal scrollEnabled={scroll} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
-        {cols.map((col, i) => <View key={i} style={{ gap: 8 }}>
-          {col.map(ca => { const v = ex[ca.id]?.v || 0; const over = ca.limit > 0 && v > ca.limit;
+      <View style={{ flex: 1 }} onLayout={e => setGridH(e.nativeEvent.layout.height)}>
+        <ScrollView scrollEnabled={gridScroll && scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
+          {gridH ? exp.map(ca => { const v = ex[ca.id]?.v || 0; const over = ca.limit > 0 && v > ca.limit;
             return <Pressable key={ca.id} ref={reg('c:' + ca.id)} collapsable={false} onPress={() => newTx({ type: 'expense', cat: ca.id })}
-              style={({ pressed }) => [{ width: 88, backgroundColor: theme.panel, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center', gap: 4, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
-              <IcBox name={ca.icon} color={ca.color} size={32} />
-              <T v="label" c={theme.mute} n={1} style={{ fontSize: 11.5 }} adjustsFontSizeToFit minimumFontScale={.8}>{ca.name}</T>
+              style={({ pressed }) => [{ width: tw, height: th, backgroundColor: theme.panel, borderRadius: 16, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', gap: mode === 'big' ? 4 : 2, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
+              {mode !== 'mini' ? <IcBox name={ca.icon} color={ca.color} size={mode === 'big' ? 32 : 24} /> : null}
+              <T v="label" c={theme.mute} n={1} style={{ fontSize: 11.5 }} adjustsFontSizeToFit minimumFontScale={.75}>{ca.name}</T>
               <T v="b" c={over ? theme.bad : theme.ink} n={1} style={{ fontSize: 12.5 }} adjustsFontSizeToFit>{fmt(v, c.B)}</T>
-              {ca.limit ? <Bar p={v / ca.limit * 100} color={over ? theme.bad : ca.color} h={3} style={{ width: '70%' }} /> : null}
-            </Pressable> })}
-        </View>)}
-      </ScrollView>
-    </ScrollView>
+              {ca.limit && mode !== 'mini' ? <Bar p={v / ca.limit * 100} color={over ? theme.bad : ca.color} h={3} style={{ width: '70%' }} /> : null}
+            </Pressable> }) : null}
+        </ScrollView>
+      </View>
+    </View>
 
     {/* «призрак» перетаскиваемого счёта */}
     {drag ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, transform: [{ translateX: pos.x }, { translateY: pos.y }, { rotate: '-3deg' }], width: 146, backgroundColor: theme.panel, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, borderTopWidth: 3, borderTopColor: drag.color, shadowColor: '#000', shadowOpacity: .25, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 12 }}>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Pressable, Text, Linking, useWindowDimensions, Alert } from 'react-native';
 import { Redirect, router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Defs, RadialGradient, Stop, Ellipse } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,7 +34,14 @@ function GoogleG() {
 async function googleSignIn() {
   tap(); const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
   await AsyncStorage.setItem('budget.authState', state);
-  Linking.openURL(SITE + 'app-auth.html?state=' + state).catch(() => Alert.alert('Не удалось открыть браузер', 'Откройте ' + SITE + ' и войдите там.'));
+  try {
+    // окно входа открывается поверх приложения и само закрывается после выбора аккаунта
+    const r = await WebBrowser.openAuthSessionAsync(SITE + 'app-auth.html?state=' + state, 'koiiielek://auth');
+    if (r.type === 'success' && r.url) {
+      const q = new URL(r.url.replace('koiiielek://', 'https://x/')).searchParams; const params: Record<string, string> = {};
+      q.forEach((v, k) => { params[k] = v }); router.replace({ pathname: '/auth', params });
+    }
+  } catch { Alert.alert('Не удалось открыть окно входа', 'Попробуйте ещё раз.') }
 }
 
 export default function Login() {

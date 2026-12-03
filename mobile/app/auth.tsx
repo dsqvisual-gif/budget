@@ -7,6 +7,8 @@ import { auth, AUTH_ERR } from '../src/firebase';
 import { useStore } from '../src/store';
 import { T, Btn } from '../src/ui';
 
+const handled = new Set<string>(); // ссылка может прийти дважды (окно входа + системная ссылка) — обрабатываем один раз
+
 // Сюда возвращает страница входа через Google: koiiielek://auth?state=…&id_token=…
 export default function AuthReturn() {
   const p = useLocalSearchParams<{ state?: string; id_token?: string; access_token?: string; cancel?: string }>();
@@ -14,6 +16,7 @@ export default function AuthReturn() {
   useEffect(() => {
     (async () => {
       if (p.cancel || !p.id_token) { router.replace('/login'); return }
+      if (handled.has(String(p.id_token))) { setTimeout(() => router.replace('/'), 1200); return } handled.add(String(p.id_token));
       const want = await AsyncStorage.getItem('budget.authState');
       if (!want || want !== p.state) { setErr('Запрос входа устарел. Нажмите «Продолжить с Google» ещё раз.'); return }
       await AsyncStorage.removeItem('budget.authState');
