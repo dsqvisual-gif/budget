@@ -52,21 +52,22 @@ export default function Overview() {
   const ex = c.byCat(r, 'expense'), inc = c.byCat(r, 'income'); const ws = c.activeW(); const nWal = ws.filter(w => !w.excluded).length;
   const exp = S.categories.filter(x => x.kind === 'expense');
   // расходы как на сайте: два ряда компактных плиток, листаются вбок (видно ~4 колонки)
-  const GAP = 6; const rows = 2; const tw = (W - 32 - 18) / 4.3; const th = 86;
+  const GAP = 6; const rows = 2; const tw = (W - 32 - 18) / 4.3; const th = gridH ? Math.max(48, Math.min(86, (gridH - GAP) / 2)) : 80;
+  const tmode = th >= 74 ? 'big' : th >= 60 ? 'mid' : 'mini';
   const cols: Category[][] = []; for (let i = 0; i < exp.length; i += rows) cols.push(exp.slice(i, i + rows));
   const newTx = (p: any) => { tap(); router.push({ pathname: '/tx', params: p }) };
   const hl = (k: string) => hover === k ? { borderWidth: 2, borderColor: theme.acc, transform: [{ scale: 1.05 }] } : null;
   const scroll = !drag;
 
   return <View style={{ flex: 1, backgroundColor: theme.bg }} {...responder.panHandlers}>
-    <View style={{ flex: 1, paddingTop: ins.top + (small ? 6 : 10), paddingHorizontal: 16, paddingBottom: 26 }}>
+    <View style={{ flex: 1, paddingTop: ins.top + 6, paddingHorizontal: 16, paddingBottom: 24 }}>
       <MonthNav />
       {/* синяя карточка баланса */}
-      <View style={{ marginTop: small ? 8 : 12, backgroundColor: BRAND.blue, borderRadius: 22, padding: small ? 14 : 18, paddingBottom: small ? 10 : 14, overflow: 'hidden' }}>
+      <View style={{ marginTop: 8, backgroundColor: BRAND.blue, borderRadius: 22, padding: 14, paddingBottom: 10, overflow: 'hidden' }}>
         <View style={{ position: 'absolute', right: -34, top: -34, width: 100, height: 100, borderRadius: 50, backgroundColor: BRAND.lime }} />
         <Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffc0' }}>Всего на счетах · {nWal} {plural(nWal, 'счёт', 'счёта', 'счетов')}</Text>
-        <Text style={{ fontFamily: F.h, fontSize: small ? 26 : 30, color: '#fff', letterSpacing: -0.6, marginTop: 2 }} numberOfLines={1} adjustsFontSizeToFit>{fmt(tot, c.B)}</Text>
-        <View style={{ flexDirection: 'row', marginTop: small ? 8 : 12, paddingTop: small ? 8 : 12, borderTopWidth: 1, borderColor: '#ffffff38', gap: 8 }}>
+        <Text style={{ fontFamily: F.h, fontSize: small ? 24 : 27, color: '#fff', letterSpacing: -0.6, marginTop: 2 }} numberOfLines={1} adjustsFontSizeToFit>{fmt(tot, c.B)}</Text>
+        <View style={{ flexDirection: 'row', marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderColor: '#ffffff38', gap: 8 }}>
           {[['Доходы', fmt(st.inc, c.B, true), BRAND.lime], ['Расходы', fmt(-st.exp, c.B), '#fff'], ['Итог', fmt(st.net, c.B, true), '#fff']].map(([l, v, col]) =>
             <View key={l} style={{ flex: 1 }}><Text style={{ fontFamily: F.r, fontSize: 12, color: '#ffffffb8' }}>{l}</Text><Text style={{ fontFamily: F.b, fontSize: 14, color: col }} numberOfLines={1} adjustsFontSizeToFit>{v}</Text></View>)}
         </View>
@@ -76,7 +77,7 @@ export default function Overview() {
       <T v="tiny" n={1} style={{ marginTop: -6, marginBottom: 6 }} adjustsFontSizeToFit>Удерживайте счёт и тяните на категорию или счёт</T>
       <ScrollView horizontal scrollEnabled={scroll} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
         {ws.map(w => <Pressable key={w.id} ref={reg('w:' + w.id)} collapsable={false} onPress={() => newTx({ wallet: w.id })} onLongPress={e => startDrag(w, e)} delayLongPress={280} onPressOut={pressOut}
-          style={({ pressed }) => [{ width: 146, backgroundColor: theme.panel, borderRadius: 18, paddingHorizontal: 14, paddingVertical: small ? 9 : 12, borderTopWidth: 3, borderTopColor: w.color, opacity: drag?.id === w.id ? .35 : pressed ? .85 : 1 }, hl('w:' + w.id)]}>
+          style={({ pressed }) => [{ width: 146, backgroundColor: theme.panel, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, borderTopWidth: 3, borderTopColor: w.color, opacity: drag?.id === w.id ? .35 : pressed ? .85 : 1 }, hl('w:' + w.id)]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name={WTYPES[w.type]?.[1] || 'card'} size={16} color={w.color} /><T v="label" c={theme.mute} n={1} style={{ fontSize: 13, flex: 1 }}>{w.name}</T></View>
           <T v="b" n={1} style={{ fontSize: 17, marginTop: 4 }} adjustsFontSizeToFit>{fmt(bal[w.id], w.currency)}</T>
         </Pressable>)}
@@ -86,8 +87,8 @@ export default function Overview() {
       <SecHead title="Доходы" onEdit={() => router.push({ pathname: '/cats', params: { kind: 'income' } })} />
       <ScrollView horizontal scrollEnabled={scroll} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
         {S.categories.filter(x => x.kind === 'income').map(ca => <Pressable key={ca.id} ref={reg('c:' + ca.id)} collapsable={false} onPress={() => newTx({ type: 'income', cat: ca.id })}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.panel, borderRadius: 16, paddingVertical: small ? 7 : 9, paddingLeft: 9, paddingRight: 14, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
-          <IcBox name={ca.icon} color={ca.color} size={32} />
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.panel, borderRadius: 16, paddingVertical: 7, paddingLeft: 9, paddingRight: 14, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
+          <IcBox name={ca.icon} color={ca.color} size={28} />
           <View><T v="label" c={theme.mute} style={{ fontSize: 12.5 }}>{ca.name}</T><T v="b" style={{ fontSize: 14 }}>{fmt(inc[ca.id]?.v || 0, c.B)}</T></View>
         </Pressable>)}
       </ScrollView>
@@ -99,10 +100,10 @@ export default function Overview() {
             {col.map(ca => { const v = ex[ca.id]?.v || 0; const over = ca.limit > 0 && v > ca.limit;
               return <Pressable key={ca.id} ref={reg('c:' + ca.id)} collapsable={false} onPress={() => newTx({ type: 'expense', cat: ca.id })}
                 style={({ pressed }) => [{ width: tw, height: th, backgroundColor: theme.panel, borderRadius: 14, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', gap: 3, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
-                <IcBox name={ca.icon} color={ca.color} size={30} />
+                {tmode !== 'mini' ? <IcBox name={ca.icon} color={ca.color} size={tmode === 'big' ? 30 : 22} /> : null}
                 <T v="label" c={theme.mute} n={1} style={{ fontSize: 11.5 }} adjustsFontSizeToFit minimumFontScale={.8}>{ca.name}</T>
                 <T v="b" c={over ? theme.bad : theme.ink} n={1} style={{ fontSize: 12.5 }} adjustsFontSizeToFit>{fmt(v, c.B)}</T>
-                {ca.limit ? <Bar p={v / ca.limit * 100} color={over ? theme.bad : ca.color} h={3} style={{ width: '80%' }} /> : null}
+                {ca.limit && tmode === 'big' ? <Bar p={v / ca.limit * 100} color={over ? theme.bad : ca.color} h={3} style={{ width: '80%' }} /> : null}
               </Pressable> })}
           </View>)}
           <Pressable onPress={() => router.push({ pathname: '/cat', params: { kind: 'expense' } })} style={({ pressed }) => ({ width: tw, height: th, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: theme.line, alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? .7 : 1 })}>

@@ -38,9 +38,9 @@ export function SyncBadge() {
 
 export function SecHead({ title, onEdit, right }: { title: string; onEdit?: () => void; right?: React.ReactNode }) {
   const { theme } = useStore();
-  return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 8 }}>
-    <T v="h2" style={{ fontSize: 15 }}>{title}</T>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{right}{onEdit ? <Pressable onPress={() => { tap(); onEdit() }} style={{ width: 32, height: 32, borderRadius: 10, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.panel, alignItems: 'center', justifyContent: 'center' }}><Icon name="edit" size={15} color={theme.ink} /></Pressable> : null}</View>
+  return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 6 }}>
+    <T v="h2" style={{ fontSize: 13.5 }}>{title}</T>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{right}{onEdit ? <Pressable onPress={() => { tap(); onEdit() }} style={{ width: 28, height: 28, borderRadius: 9, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.panel, alignItems: 'center', justifyContent: 'center' }}><Icon name="edit" size={15} color={theme.ink} /></Pressable> : null}</View>
   </View>;
 }
 

@@ -1,5 +1,9 @@
 import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import { View, Text, TextInput } from 'react-native';
+
+// крупный системный шрифт не должен ломать вёрстку: ограничиваем увеличение
+(Text as any).defaultProps = { ...((Text as any).defaultProps || {}), maxFontSizeMultiplier: 1.15 };
+(TextInput as any).defaultProps = { ...((TextInput as any).defaultProps || {}), maxFontSizeMultiplier: 1.15 };
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
