@@ -1,0 +1,8 @@
+{"_e":"root:init","_t":1796295057913,"format":"v0-jsonl","version":"57.0.35"}
+{"_e":"env:mode","_t":1796295057986,"nodeEnv":"production","babelEnv":"production","mode":"production"}
+{"_e":"env:load","_t":1796295057987,"mode":"production","files":[],"env":{}}
+{"_e":"devserver:start","_t":1796295058081,"mode":"production","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":true}
+{"_e":"metro:config","_t":1796295058216,"serverRoot":"../../..","projectRoot":"../../..","exporting":true,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1796295058275,"atlas":false,"workers":3,"host":null,"port":null}
+{"_e":"metro:bundling:started","_t":1796295058431,"id":"1","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:done","_t":1796295074211,"id":"1","total":905,"ms":15780.57693}
