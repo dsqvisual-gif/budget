@@ -13,9 +13,9 @@ const SITE = 'https://dsqvisual-gif.github.io/budget/';
 function Glow({ w, h }: { w: number; h: number }) {
   return <Svg width={w} height={h} style={{ position: 'absolute', top: 0, left: 0 }}>
     <Defs>
-      <RadialGradient id="g1" cx="50%" cy="50%" r="50%"><Stop offset={0} stopColor={BRAND.lime} stopOpacity={0.55} /><Stop offset={1} stopColor={BRAND.lime} stopOpacity={0} /></RadialGradient>
-      <RadialGradient id="g2" cx="50%" cy="50%" r="50%"><Stop offset={0} stopColor={BRAND.blue} stopOpacity={1} /><Stop offset={0.55} stopColor={BRAND.blue} stopOpacity={0.7} /><Stop offset={1} stopColor={BRAND.blue} stopOpacity={0} /></RadialGradient>
-      <RadialGradient id="g3" cx="50%" cy="50%" r="50%"><Stop offset={0} stopColor="#6f8cff" stopOpacity={0.7} /><Stop offset={1} stopColor="#6f8cff" stopOpacity={0} /></RadialGradient>
+      <RadialGradient id="g1" cx="50%" cy="50%" r="50%"><Stop offset={0} stopColor={BRAND.lime} stopOpacity={0.9} /><Stop offset={1} stopColor={BRAND.lime} stopOpacity={0} /></RadialGradient>
+      <RadialGradient id="g2" cx="50%" cy="50%" r="50%"><Stop offset={0} stopColor={BRAND.blue} stopOpacity={0.35} /><Stop offset={0.55} stopColor={BRAND.blue} stopOpacity={0.15} /><Stop offset={1} stopColor={BRAND.blue} stopOpacity={0} /></RadialGradient>
+      <RadialGradient id="g3" cx="50%" cy="50%" r="50%"><Stop offset={0} stopColor="#6f8cff" stopOpacity={0.25} /><Stop offset={1} stopColor="#6f8cff" stopOpacity={0} /></RadialGradient>
     </Defs>
     <Ellipse cx={w * .22} cy={h * .26} rx={w * .62} ry={h * .22} fill="url(#g1)" />
     <Ellipse cx={w * .72} cy={h * .36} rx={w * .78} ry={h * .26} fill="url(#g2)" />
@@ -44,23 +44,23 @@ export default function Login() {
   const HS = Math.min(50, Math.floor((width - 40) / 9.4));
   const btn = (bg: string, fg: string, border?: string) => ({ minHeight: 58, borderRadius: 18, backgroundColor: bg, borderWidth: border ? 1 : 0, borderColor: border, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 10 });
   const txt = (c: string) => ({ fontFamily: F.s, fontSize: 16, color: c });
-  return <View style={{ flex: 1, backgroundColor: BRAND.black }}>
+  return <View style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
     <Glow w={width} h={height} />
     <View style={{ position: 'absolute', top: ins.top + 14, left: 20, right: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Logo small /><Text style={{ fontFamily: F.r, fontSize: 13, color: '#ffffffb0' }}>Учёт финансов</Text>
+      <Logo small /><Text style={{ fontFamily: F.r, fontSize: 13, color: '#6b6b6b' }}>Учёт финансов</Text>
     </View>
     <View style={{ position: 'absolute', top: height * .27, left: 20, right: 20 }}>
-      {['#Деньги', 'под', 'контролем'].map(l => <Text key={l} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.5} style={{ fontFamily: F.hx, fontSize: HS, lineHeight: HS * 1.04, letterSpacing: -HS * .04, color: '#ffffffd9', textTransform: 'uppercase' }}>{l}</Text>)}
+      {['#Деньги', 'под', 'контролем'].map(l => <Text key={l} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.5} style={{ fontFamily: F.hx, fontSize: HS, lineHeight: HS * 1.04, letterSpacing: -HS * .04, color: BRAND.black, textTransform: 'uppercase' }}>{l}</Text>)}
     </View>
     <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 20, paddingBottom: ins.bottom + 20, gap: 12 }}>
-      <Pressable style={({ pressed }) => [btn('#F7F7F7', BRAND.black), pressed && { opacity: .85 }]} onPress={googleSignIn}>
-        <GoogleG /><Text style={txt(BRAND.black)}>Продолжить с Google</Text></Pressable>
-      <Pressable style={({ pressed }) => [btn('#1e1e1e', '#F7F7F7', '#2e2e2e'), pressed && { opacity: .85 }]} onPress={() => { tap(); router.push('/email') }}>
-        <Icon name="mail" color="#F7F7F7" /><Text style={txt('#F7F7F7')}>Продолжить с почтой</Text></Pressable>
-      {hasLocal ? <Pressable style={btn('#1e1e1e', '#F7F7F7', '#2e2e2e')} onPress={() => { tap(); startLocal('continue') }}><Text style={txt('#F7F7F7')}>Продолжить без аккаунта</Text></Pressable> : null}
-      <Pressable style={{ minHeight: 46, alignItems: 'center', justifyContent: 'center' }} onPress={() => { tap(); startLocal('demo') }}><Text style={txt(BRAND.lime)}>{hasLocal ? 'Открыть пример данных' : 'Попробовать без регистрации'}</Text></Pressable>
-      <Text style={{ textAlign: 'center', fontFamily: F.r, fontSize: 12.5, lineHeight: 18, color: '#7a7a7a' }}>
-        Продолжая, вы принимаете <Text style={{ color: '#b5b5b5', textDecorationLine: 'underline' }} onPress={() => Linking.openURL(SITE + '#terms')}>Условия использования</Text> и <Text style={{ color: '#b5b5b5', textDecorationLine: 'underline' }} onPress={() => Linking.openURL(SITE + '#privacy')}>Политику конфиденциальности</Text>
+      <Pressable style={({ pressed }) => [btn(BRAND.black, '#fff'), pressed && { opacity: .85 }]} onPress={googleSignIn}>
+        <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 3 }}><GoogleG /></View><Text style={txt('#fff')}>Продолжить с Google</Text></Pressable>
+      <Pressable style={({ pressed }) => [btn('#fff', BRAND.black, '#e2e2e2'), pressed && { opacity: .85 }]} onPress={() => { tap(); router.push('/email') }}>
+        <Icon name="mail" color={BRAND.black} /><Text style={txt(BRAND.black)}>Продолжить с почтой</Text></Pressable>
+      {hasLocal ? <Pressable style={btn('#fff', BRAND.black, '#e2e2e2')} onPress={() => { tap(); startLocal('continue') }}><Text style={txt(BRAND.black)}>Продолжить без аккаунта</Text></Pressable> : null}
+      <Pressable style={{ minHeight: 46, alignItems: 'center', justifyContent: 'center' }} onPress={() => { tap(); startLocal('demo') }}><Text style={txt(BRAND.blue)}>{hasLocal ? 'Открыть пример данных' : 'Попробовать без регистрации'}</Text></Pressable>
+      <Text style={{ textAlign: 'center', fontFamily: F.r, fontSize: 12.5, lineHeight: 18, color: '#8a8a8a' }}>
+        Продолжая, вы принимаете <Text style={{ color: '#555', textDecorationLine: 'underline' }} onPress={() => Linking.openURL(SITE + '#terms')}>Условия использования</Text> и <Text style={{ color: '#555', textDecorationLine: 'underline' }} onPress={() => Linking.openURL(SITE + '#privacy')}>Политику конфиденциальности</Text>
       </Text>
     </View>
   </View>;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#131313">
+<meta name="theme-color" content="#F7F7F7">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="KOIIIELEK — учёт личных финансов: счета в любых валютах, переводы, лимиты по категориям, рассрочки, цели и долги. Синхронизация между телефоном и компьютером.">
 <link rel="canonical" href="https://dsqvisual-gif.github.io/budget/">
@@ -326,25 +326,26 @@ table.rates input{min-height:40px;text-align:right}
 .mob{display:none}
 .mb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:18px;font:600 16px Onest,sans-serif;cursor:pointer;border:0;position:relative}
 .mb.light{background:#F7F7F7;color:#131313}.mb.dark{background:#1e1e1e;color:#F7F7F7;border:1px solid #2e2e2e}
+.mob .mb.light{background:#131313;color:#fff}.mob .mb.light svg{background:#fff;border-radius:10px;padding:3px;box-sizing:content-box}.mob .mb.dark{background:#fff;color:#131313;border-color:#e2e2e2}.mob .mb.link{color:#1C46F5}
 .mb.link{background:none;color:#D2FF52;min-height:46px}
 .badge{position:absolute;right:12px;top:-13px;background:#F7F7F7;color:#131313;font-size:11px;font-weight:700;padding:5px 9px;border-radius:9px;box-shadow:0 6px 14px #0006}
 @media(max-width:1000px){.g1{left:56%}.s1{left:74%}}
 @media(max-width:820px){.links{display:none}.sgrid{grid-template-columns:minmax(0,1fr)}.sarr{transform:rotate(90deg);margin:-6px auto}.scard{min-height:0}}
 @media(max-width:700px){
  .lhero{display:none}
- .mob{display:flex;flex-direction:column;justify-content:flex-end;min-height:100svh;position:relative;overflow:hidden;padding:24px 20px calc(30px + env(safe-area-inset-bottom));background:#131313}
- .mtop{position:absolute;top:calc(18px + env(safe-area-inset-top));left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;z-index:2;font-size:13px;color:#ffffffb0}
+ .mob{display:flex;flex-direction:column;justify-content:flex-end;min-height:100svh;position:relative;overflow:hidden;padding:24px 20px calc(30px + env(safe-area-inset-bottom));background:#F7F7F7;color:#131313}
+ .mtop{position:absolute;top:calc(18px + env(safe-area-inset-top));left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;z-index:2;font-size:13px;color:#6b6b6b}
  .glow{position:absolute;left:-30%;right:-30%;top:4%;height:58%;filter:blur(58px);pointer-events:none;animation:drift 12s ease-in-out infinite alternate}
  .glow i{position:absolute;border-radius:50%}
- .glow i:nth-child(1){width:62%;height:60%;left:6%;top:18%;background:#D2FF52;opacity:.62}
- .glow i:nth-child(2){width:78%;height:66%;right:2%;top:30%;background:#1C46F5}
- .glow i:nth-child(3){width:44%;height:42%;left:34%;top:0;background:#6f8cff;opacity:.7}
- .mbig{position:absolute;left:20px;right:20px;top:24%;font:800 clamp(34px,10.5vw,54px)/.97 Unbounded,sans-serif;letter-spacing:-.04em;text-transform:uppercase;z-index:1;color:#fff;mix-blend-mode:overlay;opacity:.9}
+ .glow i:nth-child(1){width:62%;height:60%;left:6%;top:18%;background:#D2FF52;opacity:.9}
+ .glow i:nth-child(2){width:78%;height:66%;right:2%;top:30%;background:#1C46F5;opacity:.3}
+ .glow i:nth-child(3){width:44%;height:42%;left:34%;top:0;background:#6f8cff;opacity:.25}
+ .mbig{position:absolute;left:20px;right:20px;top:24%;font:800 clamp(34px,10.5vw,54px)/.97 Unbounded,sans-serif;letter-spacing:-.04em;text-transform:uppercase;z-index:1;color:#131313}
  .mcont{position:relative;display:flex;flex-direction:column;gap:12px;z-index:2}
  .mlogo{text-align:center;font:800 30px/1 Unbounded,sans-serif;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:10px}
  .mlogo i{width:14px;height:14px;border-radius:50%;background:#D2FF52;display:inline-block}
  .mtag{text-align:center;color:#9a9a9a;margin:2px 0 16px}
- .mfoot{text-align:center;color:#7a7a7a;font-size:12.5px;margin-top:4px;line-height:1.5}.mfoot a{color:#b5b5b5}
+ .mfoot{text-align:center;color:#8a8a8a;font-size:12.5px;margin-top:4px;line-height:1.5}.mfoot a{color:#555}
  .mbig{top:30%!important}
  .steps{margin-top:0;border-radius:32px 32px 0 0}.ctab{border-radius:30px}
  .feat2 h2,.ctab h2{font-size:30px}
@@ -861,7 +862,7 @@ function vLogin(){const hasLocal=!!LS.get('budget.state');const last=LS.get('bud
  <button class="mb light" data-act="google">${GOOGLE}Продолжить с Google${last==='google'?'<span class="badge">Последний вход</span>':''}</button>
  <button class="mb dark" data-act="emailOpen">${ic('mail')}Продолжить с почтой${last==='email'?'<span class="badge">Последний вход</span>':''}</button>
  ${hasLocal?'<button class="mb dark" data-act="startLocal">Продолжить без аккаунта</button>':''}<button class="mb link" data-act="startTry">${hasLocal?'Открыть пример данных':'Попробовать без регистрации'}</button>
- ${installBtn('mb link" style="color:#F7F7F7;min-height:40px;font-size:15px')}<div class="mfoot">Продолжая, вы принимаете <a href="#terms">Условия использования</a> и <a href="#privacy">Политику конфиденциальности</a></div></div></section>
+ ${installBtn('mb link" style="color:#131313;min-height:40px;font-size:15px')}<div class="mfoot">Продолжая, вы принимаете <a href="#terms">Условия использования</a> и <a href="#privacy">Политику конфиденциальности</a></div></div></section>
  <section class="steps" id="how"><div class="sgrid">
  <div class="scard"><h3>Добавьте<br>счета</h3><p>Карты, наличные и вклады в любой валюте — всё в одном месте</p><span class="pill b">2 535 030 ₸ <i>итог</i></span></div>${ARR}
  <div class="scard"><h3>Перетащите —<br>и готово</h3><p>Счёт на категорию — это расход, счёт на счёт — перевод</p><span class="pill k">Кафе · −4 500 ₸</span></div>${ARR}
