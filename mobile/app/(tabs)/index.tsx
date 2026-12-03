@@ -51,9 +51,8 @@ export default function Overview() {
   const r = mRange(ui.y, ui.m), st = c.stats(r), bal = c.balances(), tot = c.totalBal(bal);
   const ex = c.byCat(r, 'expense'), inc = c.byCat(r, 'income'); const ws = c.activeW(); const nWal = ws.filter(w => !w.excluded).length;
   const exp = S.categories.filter(x => x.kind === 'expense');
-  // расходы: столько рядов, сколько помещается по высоте, остальное листается вбок
-  const GAP = 8; const rows = gridH ? Math.max(1, Math.min(3, Math.floor((gridH + GAP) / (84 + GAP)))) : 2;
-  const th = gridH ? Math.min(100, (gridH - (rows - 1) * GAP) / rows) : 92; const tw = Math.max(84, (W - 32 - 3 * GAP) / 4);
+  // расходы как на сайте: два ряда компактных плиток, листаются вбок (видно ~4 колонки)
+  const GAP = 6; const rows = 2; const tw = (W - 32 - 18) / 4.3; const th = 86;
   const cols: Category[][] = []; for (let i = 0; i < exp.length; i += rows) cols.push(exp.slice(i, i + rows));
   const newTx = (p: any) => { tap(); router.push({ pathname: '/tx', params: p }) };
   const hl = (k: string) => hover === k ? { borderWidth: 2, borderColor: theme.acc, transform: [{ scale: 1.05 }] } : null;
@@ -99,13 +98,16 @@ export default function Overview() {
           {cols.map((col, i) => <View key={i} style={{ gap: GAP }}>
             {col.map(ca => { const v = ex[ca.id]?.v || 0; const over = ca.limit > 0 && v > ca.limit;
               return <Pressable key={ca.id} ref={reg('c:' + ca.id)} collapsable={false} onPress={() => newTx({ type: 'expense', cat: ca.id })}
-                style={({ pressed }) => [{ width: tw, height: th, backgroundColor: theme.panel, borderRadius: 16, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
-                <IcBox name={ca.icon} color={ca.color} size={32} />
+                style={({ pressed }) => [{ width: tw, height: th, backgroundColor: theme.panel, borderRadius: 14, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', gap: 3, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
+                <IcBox name={ca.icon} color={ca.color} size={30} />
                 <T v="label" c={theme.mute} n={1} style={{ fontSize: 11.5 }} adjustsFontSizeToFit minimumFontScale={.8}>{ca.name}</T>
                 <T v="b" c={over ? theme.bad : theme.ink} n={1} style={{ fontSize: 12.5 }} adjustsFontSizeToFit>{fmt(v, c.B)}</T>
-                {ca.limit ? <Bar p={v / ca.limit * 100} color={over ? theme.bad : ca.color} h={3} style={{ width: '70%' }} /> : null}
+                {ca.limit ? <Bar p={v / ca.limit * 100} color={over ? theme.bad : ca.color} h={3} style={{ width: '80%' }} /> : null}
               </Pressable> })}
           </View>)}
+          <Pressable onPress={() => router.push({ pathname: '/cat', params: { kind: 'expense' } })} style={({ pressed }) => ({ width: tw, height: th, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: theme.line, alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? .7 : 1 })}>
+            <Icon name="plus" color={theme.mute} /><T v="tiny" c={theme.mute}>Категория</T>
+          </Pressable>
         </ScrollView>
       </View>
     </View>
