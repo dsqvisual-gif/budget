@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, Pressable, Text, Linking, useWindowDimensions, Alert } from 'react-native';
+import { View, Pressable, Text, Linking, useWindowDimensions, Alert, Platform } from 'react-native';
+import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
+import { auth, AUTH_ERR } from '../src/firebase';
 import { Redirect, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -31,7 +33,30 @@ function GoogleG() {
 }
 
 // Вход через Google: открываем страницу входа на сайте, она вернёт нас в приложение по ссылке koiiielek://auth
+// Веб-клиент Google проекта Firebase «koiiielek» — его idToken принимает Firebase
+const WEB_CLIENT_ID = '452680515273-hqgmhatu1t46h1slvrvac5o5s6f0dv23.apps.googleusercontent.com';
+let busy = false;
 async function googleSignIn() {
+  if (Platform.OS !== 'web') {
+    // системное окно выбора аккаунта Google прямо в приложении
+    if (busy) return; busy = true; tap();
+    try {
+      const { GoogleSignin } = require('@react-native-google-signin/google-signin');
+      GoogleSignin.configure({ webClientId: WEB_CLIENT_ID });
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      try { await GoogleSignin.signOut() } catch {}
+      const res = await GoogleSignin.signIn();
+      const idToken = res?.data?.idToken ?? res?.idToken;
+      if (res?.type === 'cancelled' || !idToken) return;
+      await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+      await AsyncStorage.setItem('budget.lastAuth', 'google');
+      router.replace('/');
+    } catch (e: any) {
+      if (e?.code === 'SIGN_IN_CANCELLED' || e?.code === '12501') return;
+      Alert.alert('Не удалось войти через Google', (AUTH_ERR[e?.code] || e?.message || String(e)) + (e?.code ? '\n\nКод: ' + e.code : ''));
+    } finally { busy = false }
+    return;
+  }
   tap(); const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
   await AsyncStorage.setItem('budget.authState', state);
   try {

@@ -20,10 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: npm ci
-      - run: npx expo install expo-web-browser
+      - run: npx expo install expo-web-browser @react-native-google-signin/google-signin
       - name: Commit
         run: |
           git config user.name "dsqvisual-gif"; git config user.email "dsqvisual-gif@users.noreply.github.com"
           git add package.json package-lock.json
-          git diff --cached --quiet || git commit -m "Добавлен expo-web-browser (вход через Google внутри приложения)"
+          git diff --cached --quiet || git commit -m "Зависимости: вход через Google в приложении"
           git push

@@ -51,11 +51,10 @@ export default function Overview() {
   const r = mRange(ui.y, ui.m), st = c.stats(r), bal = c.balances(), tot = c.totalBal(bal);
   const ex = c.byCat(r, 'expense'), inc = c.byCat(r, 'income'); const ws = c.activeW(); const nWal = ws.filter(w => !w.excluded).length;
   const exp = S.categories.filter(x => x.kind === 'expense');
-  // плитки расходов подстраиваются под свободное место — экран не листается
-  const GAP = 8; let colsN = 4, rows = Math.max(1, Math.ceil(exp.length / colsN)), th = (gridH - (rows - 1) * GAP) / rows;
-  if (gridH && th < 50 && exp.length > 4) { colsN = 5; rows = Math.ceil(exp.length / colsN); th = (gridH - (rows - 1) * GAP) / rows }
-  const gridScroll = gridH > 0 && th < 40; th = Math.max(40, Math.min(th || 80, 96)); const tw = (W - 32 - (colsN - 1) * GAP) / colsN;
-  const mode = th >= 80 ? 'big' : th >= 58 ? 'mid' : 'mini';
+  // расходы: столько рядов, сколько помещается по высоте, остальное листается вбок
+  const GAP = 8; const rows = gridH ? Math.max(1, Math.min(3, Math.floor((gridH + GAP) / (84 + GAP)))) : 2;
+  const th = gridH ? Math.min(100, (gridH - (rows - 1) * GAP) / rows) : 92; const tw = Math.max(84, (W - 32 - 3 * GAP) / 4);
+  const cols: Category[][] = []; for (let i = 0; i < exp.length; i += rows) cols.push(exp.slice(i, i + rows));
   const newTx = (p: any) => { tap(); router.push({ pathname: '/tx', params: p }) };
   const hl = (k: string) => hover === k ? { borderWidth: 2, borderColor: theme.acc, transform: [{ scale: 1.05 }] } : null;
   const scroll = !drag;
@@ -96,15 +95,17 @@ export default function Overview() {
 
       <SecHead title="Расходы" onEdit={() => router.push({ pathname: '/cats', params: { kind: 'expense' } })} />
       <View style={{ flex: 1 }} onLayout={e => setGridH(e.nativeEvent.layout.height)}>
-        <ScrollView scrollEnabled={gridScroll && scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
-          {gridH ? exp.map(ca => { const v = ex[ca.id]?.v || 0; const over = ca.limit > 0 && v > ca.limit;
-            return <Pressable key={ca.id} ref={reg('c:' + ca.id)} collapsable={false} onPress={() => newTx({ type: 'expense', cat: ca.id })}
-              style={({ pressed }) => [{ width: tw, height: th, backgroundColor: theme.panel, borderRadius: 16, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', gap: mode === 'big' ? 4 : 2, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
-              {mode !== 'mini' ? <IcBox name={ca.icon} color={ca.color} size={mode === 'big' ? 32 : 24} /> : null}
-              <T v="label" c={theme.mute} n={1} style={{ fontSize: 11.5 }} adjustsFontSizeToFit minimumFontScale={.75}>{ca.name}</T>
-              <T v="b" c={over ? theme.bad : theme.ink} n={1} style={{ fontSize: 12.5 }} adjustsFontSizeToFit>{fmt(v, c.B)}</T>
-              {ca.limit && mode !== 'mini' ? <Bar p={v / ca.limit * 100} color={over ? theme.bad : ca.color} h={3} style={{ width: '70%' }} /> : null}
-            </Pressable> }) : null}
+        <ScrollView horizontal scrollEnabled={scroll} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: GAP }}>
+          {cols.map((col, i) => <View key={i} style={{ gap: GAP }}>
+            {col.map(ca => { const v = ex[ca.id]?.v || 0; const over = ca.limit > 0 && v > ca.limit;
+              return <Pressable key={ca.id} ref={reg('c:' + ca.id)} collapsable={false} onPress={() => newTx({ type: 'expense', cat: ca.id })}
+                style={({ pressed }) => [{ width: tw, height: th, backgroundColor: theme.panel, borderRadius: 16, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? .85 : 1 }, hl('c:' + ca.id)]}>
+                <IcBox name={ca.icon} color={ca.color} size={32} />
+                <T v="label" c={theme.mute} n={1} style={{ fontSize: 11.5 }} adjustsFontSizeToFit minimumFontScale={.8}>{ca.name}</T>
+                <T v="b" c={over ? theme.bad : theme.ink} n={1} style={{ fontSize: 12.5 }} adjustsFontSizeToFit>{fmt(v, c.B)}</T>
+                {ca.limit ? <Bar p={v / ca.limit * 100} color={over ? theme.bad : ca.color} h={3} style={{ width: '70%' }} /> : null}
+              </Pressable> })}
+          </View>)}
         </ScrollView>
       </View>
     </View>
